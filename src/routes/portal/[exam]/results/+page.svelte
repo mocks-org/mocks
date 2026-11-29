@@ -73,15 +73,15 @@
 	}
 </script>
 
-<Seo title="Results — {data.exam.title}" index={false} />
+<Seo title="Mock {data.exam.title} results" index={false} />
 
 <div class="flex min-h-dvh flex-col">
-	<SessionHeader brand={false}>
+	<SessionHeader brand={true}>
 		{#snippet leading()}
 			<p class="min-w-0 truncate text-sm font-semibold text-on-surface">
-				Results
+				Results:
 				<span class="font-normal text-on-surface-muted">
-					· <ExamTitle title={data.exam.title} />
+					Mock <ExamTitle title={data.exam.title} />
 				</span>
 			</p>
 		{/snippet}
@@ -97,13 +97,15 @@
 		class="mx-auto w-full max-w-6xl flex-1 px-3 py-8 sm:px-6 sm:py-12"
 	>
 		<h1 id="results-heading" tabindex="-1" class="sr-only">
-			Results for <ExamTitle title={data.exam.title} />
+			Results for mock <ExamTitle title={data.exam.title} />
 		</h1>
 
 		{#if status === 'loading'}
-			<p role="status" class="text-sm text-on-surface-muted">Scoring your attempt…</p>
+			<p role="status" class="w-full text-center text-sm text-on-surface-muted">
+				Scoring your attempt…
+			</p>
 		{:else if status === 'empty'}
-			<div class="max-w-xl rounded border-2 border-on-surface-muted bg-surface-accent p-5">
+			<div class="mx-auto max-w-xl rounded border-2 border-on-surface-muted bg-surface-accent p-5">
 				<h2 class="text-lg font-bold">No results to show</h2>
 				<p class="mt-2 text-sm leading-relaxed text-on-surface-muted">
 					This tab has no finished attempt. Results are kept in this tab only, so start an exam to
