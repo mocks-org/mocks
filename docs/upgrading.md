@@ -20,12 +20,26 @@ Upstream does not commit to `src/theme/**` after the first release. When a theme
 Patch entries look like this:
 
 ```md
-### 2026-01-01 -- Footer now expects `FooterLicences` (unreleased)
+### YYYY-MM-DD -- Footer now expects `FooterLicences` (unreleased)
 
 `FooterLicences` used to be inlined in `Footer.svelte`. Replace the inline `<small>` block with `<FooterLicences class="text-[12px]" />` and add the import.
 
 Skip this if you already import it.
 ```
+
+### 2026-11-29 -- `theme:check` measures contrast, and the accent token was too light
+
+`pnpm theme:check` now measures the palette pairs that `src/routes/layout.css` composes against WCAG 2.2 AA, in addition to refusing accessibility semantics in `src/theme/`. It reads the values already in your `tokens.css`, so a fork that kept a passing palette needs no change.
+
+One shipped value did not pass. `--primary-accent` was `oklch(0.5923 0.2131 33.97)`, which is **3.58:1** on `--color-surface`. It carries the authoring-tool warnings and the selected state in the question list, so it is text, and SC 1.4.3 asks for 4.5:1.
+
+If you kept the shipped palette, change the value in `src/theme/tokens.css`:
+
+```css
+--primary-accent: oklch(0.53 0.2131 33.97);
+```
+
+That reaches 4.64:1 and improves the focus ring, which is drawn in the same colour. If you already restyled the accent, run `pnpm theme:check` and adjust until the pair passes (the failure message prints the ratio it measured).
 
 ### 2026-11-24 -- SEO schema seams
 

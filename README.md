@@ -109,7 +109,7 @@ Rebranding is mostly one file. Edit `name`, `tagline`, `description`, `url`, `lo
 
 Look changes stay in `src/theme/` (`tokens.css`, `Header.svelte`, `Footer.svelte`, `Home.svelte`, `SessionHeader.svelte`).
 
-The `pnpm theme:check` refuses accessibility semantics there on purpose, so fixes in `src/lib/` keep merging into your fork cleanly. Everything outside the table above is app code. If the list grows, treat it as a bug, not as documentation to add.
+The `pnpm theme:check` refuses accessibility semantics there on purpose, so fixes in `src/lib/` keep merging into your fork cleanly. It also measures the palette: a text or focus-indicator pair that falls below WCAG 2.2 AA fails the build with the ratio it reached. Everything outside the table above is app code. If the list grows, treat it as a bug, not as documentation to add.
 
 [Make it your own](docs/fork-your-own.md) walks through the same surface step by step, including editing `content/packs.json` in the browser. [Upgrading a fork](docs/upgrading.md) covers merging upstream and the theme patches that need care.
 
@@ -137,7 +137,7 @@ Tag a release (`v0.2.0`, ...) and install it with `pnpm content:add ... --ref <s
 - **CPACC questions:** [mocks-cpacc/CONTRIBUTING.md](https://github.com/mocks-org/mocks-cpacc/blob/main/CONTRIBUTING.md) and its [code of conduct](https://github.com/mocks-org/mocks-cpacc/blob/main/CODE_OF_CONDUCT.md). Content changes arrive there as pull requests, so a bad sync can be closed without losing data.
 - **Bug reports and feature requests:** open an issue on [mocks-org/mocks](https://github.com/mocks-org/mocks/issues).
 
-Accessibility is a first-class concern for Mocks: `pnpm test:a11y` runs axe at 320px and 1280px against the demo pack, and the theme seam exists so accessibility fixes merge without touching anyone's styling. What the core does and does not guarantee is in [`.github/ACCESSIBILITY.md`](.github/ACCESSIBILITY.md).
+Accessibility is a first-class concern for Mocks: `pnpm test:a11y` runs axe at 320px and 1280px against the demo pack, `pnpm theme:check` measures the palette and refuses accessibility semantics in the skin, and the theme seam exists so accessibility fixes merge without touching anyone's styling. What the core does and does not guarantee is in [`.github/ACCESSIBILITY.md`](.github/ACCESSIBILITY.md).
 
 ## Command reference
 
