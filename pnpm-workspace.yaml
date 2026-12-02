@@ -4,6 +4,13 @@ allowBuilds:
 engineStrict: true
 minimumReleaseAgeExclude:
   - playwright-core@1.65.2
+overrides:
+  # @esbuild-kit/core-utils pins esbuild ~0.18.20; only its transform API is used.
+  '@esbuild-kit/core-utils>esbuild': 0.28.2
+  # miniflare and @cloudflare/vite-plugin pin vulnerable ws, typography pins postcss-selector-parser 6.0.10.
+  'miniflare>ws': 8.23.1
+  '@cloudflare/vite-plugin>ws': 8.23.1
+  '@tailwindcss/typography>postcss-selector-parser': 6.1.6
 peerDependencyRules:
   allowedVersions:
     # Target only runed's peer dependency requirement for SvelteKit:
