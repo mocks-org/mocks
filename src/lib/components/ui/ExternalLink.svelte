@@ -28,5 +28,5 @@
 	{@render children()}<IconArrowUpRight
 		class={cn('ml-[0.1em] inline size-[0.95em] align-[-0.125em] text-on-surface-muted', iconClass)}
 		aria-hidden="true"
-	/><span class="sr-only"> (opens in a new tab)</span>
+	/><span class="sr-only">&nbsp;(opens in a new tab)</span>
 </a>
