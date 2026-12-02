@@ -8,13 +8,14 @@
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import ModuleScoreBars from '#lib/components/layout/portal/ModuleScoreBars.svelte';
 	import ResultQuestionList from '#lib/components/layout/portal/ResultQuestionList.svelte';
+	import ResultFooter from '#lib/components/layout/portal/ResultFooter.svelte';
+	import FullscreenButton from '#lib/components/layout/portal/FullscreenButton.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import { readAttempt } from '#lib/utils/attempt-storage';
 	import { buildResultsView, type ResultsView } from '#lib/utils/results-view';
 
 	let { data }: PageProps = $props();
 
-	const examHref = $derived(resolve('/portal/[exam]', { exam: data.exam.slug }));
 	const startHref = $derived(resolve('/portal/[exam]/start', { exam: data.exam.slug }));
 	const scoreEndpoint = $derived(resolve('/portal/[exam]/results/score', { exam: data.exam.slug }));
 
@@ -24,7 +25,52 @@
 
 	onMount(() => {
 		void load();
+
+		window.addEventListener('keydown', handleKeydown);
+		return () => window.removeEventListener('keydown', handleKeydown);
 	});
+
+	/**
+	 * Escape backs out one level.
+	 * Closes the question that holds focus, and when nothing is open it moves to
+	 * Back to top in the fixed footer. The review list is long, and both Tab and
+	 * Shift+Tab walk it one question at a time, so a keyboard user deep in the
+	 * list otherwise has no quick way to the top or to the exit. One Tab from
+	 * there reaches Leave exam. Dialogs keep their own Escape handling.
+	 */
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || event.defaultPrevented) return;
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
+		if (document.querySelector('dialog[open], [role="alertdialog"]')) return;
+
+		event.preventDefault();
+
+		if (closeFocusedQuestion()) return;
+		focusBackToTop();
+	}
+
+	/** Returns true when an open question was collapsed. */
+	function closeFocusedQuestion(): boolean {
+		const active = document.activeElement;
+		const details = active instanceof Element ? active.closest('details[open]') : null;
+		if (!(details instanceof HTMLDetailsElement)) return false;
+
+		const summary = details.querySelector('summary');
+		// Focus the summary before hiding the panel, so focus is never dropped on
+		// a node that is about to disappear.
+		summary?.focus();
+		details.open = false;
+		return true;
+	}
+
+	/**
+	 * Focus lands on Back to top in the fixed footer.
+	 * It is always on screen and it draws the focus ring. Tab from there reaches
+	 * Leave exam.
+	 */
+	function focusBackToTop() {
+		document.getElementById('results-top')?.focus();
+	}
 
 	async function load() {
 		status = 'loading';
@@ -38,7 +84,7 @@
 		}
 
 		// Every drawn question is submitted, with null for a blank answer. The
-		// scorer requires exactly exam.questionCount answers.
+		// scorer reqiures exactly exam.questionCount answers.
 		const answers: SubmittedAnswer[] = attempt.questions.map((question) => ({
 			questionId: question.id,
 			selectedOptionId: attempt.answers[question.id] ?? null
@@ -87,17 +133,21 @@
 		{/snippet}
 
 		{#snippet actions()}
-			<Button variant="ghost" size="sm" class="px-2" href={examHref}>Back to exam</Button>
+			<FullscreenButton />
 		{/snippet}
 	</SessionHeader>
 
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto w-full max-w-6xl flex-1 px-3 py-8 sm:px-6 sm:py-12"
+		class="mx-auto w-full max-w-6xl flex-1 px-3 pt-8 pb-24 sm:px-6 sm:pt-12 sm:pb-28"
 	>
-		<h1 id="results-heading" tabindex="-1" class="sr-only">
-			Results for mock <ExamTitle title={data.exam.title} />
+		<h1
+			id="results-heading"
+			tabindex="-1"
+			class="oxy-focus mb-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl"
+		>
+			Your results
 		</h1>
 
 		{#if status === 'loading'}
@@ -169,10 +219,6 @@
 								<span class="font-mono tabular-nums">{view.exam.durationMinutes}</span>.
 							</p>
 						{/if}
-
-						<Button variant="secondary" size="sm" class="mt-4" href={startHref}>
-							Start a new attempt
-						</Button>
 					</div>
 				</section>
 
@@ -182,6 +228,8 @@
 			<ResultQuestionList questions={view.questions} counts={view.counts} />
 		{/if}
 	</main>
+
+	<ResultFooter exam={data.exam} />
 </div>
 
 <style>

@@ -209,7 +209,7 @@
 					<h3 class="mt-6 text-xs font-bold tracking-wide uppercase">Tips</h3>
 					<ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-on-surface-muted">
 						<li>Don't spend too long on one question. Flag it and come back.</li>
-						<li>Answer every question. A blank answer is marked wrong.</li>
+						<li>Answer every question. A blank answer is marked incorrect.</li>
 						<li>Use the full time. Revisit flagged questions before you submit.</li>
 						<li>Read all answers before choosing.</li>
 					</ul>

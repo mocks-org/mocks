@@ -15,6 +15,7 @@
 
 	// Icons
 	import IconExit from '~icons/oxy/square-arrow-right-exit';
+	import IconArrowUp from '~icons/oxy/arrow-up';
 
 	interface Props {
 		exam: Exam;
@@ -100,6 +101,17 @@
 		clearPracticeSession(exam.slug);
 		void navigateAway(practiceHref);
 	}
+
+	/**
+	 * Escape targets this control, so it must come before Leave practice. Tab
+	 * from here reaches the exit. Focus moves to the page heading rather than
+	 * staying on the button, so the reading cursor returns to the top.
+	 */
+	function backToTop() {
+		window.scrollTo(0, 0);
+		// preventScroll keeps the focus move from fighting the scroll above.
+		document.getElementById('summary-heading')?.focus({ preventScroll: true });
+	}
 </script>
 
 <footer
@@ -107,15 +119,37 @@
 >
 	<div class="mx-auto flex w-full max-w-8xl items-center justify-between gap-4">
 		<div class="flex min-w-0 items-center gap-2 text-xs font-semibold">
+			<!--
+				Only the summary has a long review list to climb back up. The
+				practice session shows one question at a time, so the control would
+				have nothing to do there.
+			-->
+			{#if mode === 'summary'}
+				<Button
+					variant="ghost"
+					size="sm"
+					type="button"
+					id="practice-top"
+					class="px-2 sm:px-4"
+					aria-label="Back to top"
+					onclick={backToTop}
+				>
+					<IconArrowUp class="size-4" aria-hidden="true" />
+					<span class="hidden sm:inline">Back to top</span>
+				</Button>
+			{/if}
+
 			<Button
 				variant="ghost"
 				size="sm"
 				type="button"
 				aria-haspopup="dialog"
+				id="practice-exit"
+				aria-label="Leave practice"
 				onclick={() => (exitDialogOpen = true)}
 			>
 				<IconExit class="size-4" aria-hidden="true" />
-				Leave practice
+				<span>Leave<span class="hidden sm:inline">&nbsp;practice</span></span>
 			</Button>
 			<div class="hidden min-w-0 items-center gap-2 sm:flex">
 				<span class="h-3 w-0.5 bg-primary-accent"></span>
@@ -181,7 +215,7 @@
 		onOpenChange={(open) => (endDialogOpen = open)}
 		onconfirm={confirmEnd}
 		title="End the practice session?"
-		description="Unchecked questions count as skipped, not wrong. The summary keeps your session until you leave it."
+		description="Unchecked questions count as skipped, not incorrect. The summary keeps your session until you leave it."
 		content={endSummary}
 		confirmLabel="End session"
 		cancelLabel="Keep practicing"

@@ -73,11 +73,64 @@
 		session = readPracticeSession(data.exam.slug);
 		ready = true;
 		void focusHeading();
+
+		window.addEventListener('keydown', handleKeydown);
+		return () => window.removeEventListener('keydown', handleKeydown);
 	});
 
 	async function focusHeading() {
 		await tick();
 		requestAnimationFrame(() => document.getElementById('summary-heading')?.focus());
+	}
+
+	/**
+	 * Escape backs out one level.
+	 * Closes the question that holds focus, and when nothing is open it moves to
+	 * Back to top in the fixed footer, so a keyboard user deep in the review
+	 * does not have to tab through the rest of it. One Tab from there reaches
+	 * Leave practice. Dialogs keep their own Escape handling, so they are left
+	 * alone.
+	 */
+	function handleKeydown(event: KeyboardEvent) {
+		if (event.key !== 'Escape' || event.defaultPrevented || !counts) return;
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
+		if (document.querySelector('dialog[open], [role="alertdialog"]')) return;
+
+		event.preventDefault();
+
+		if (closeFocusedQuestion()) return;
+		document.getElementById('practice-top')?.focus();
+	}
+
+	/** Returns true when an open question was collapsed. */
+	function closeFocusedQuestion(): boolean {
+		const active = document.activeElement;
+		const details = active instanceof Element ? active.closest('details[open]') : null;
+		if (!(details instanceof HTMLDetailsElement)) return false;
+
+		const summary = details.querySelector('summary');
+		// Focus the summary before hiding the panel, so focus is never dropped on
+		// a node that is about to disappear.
+		summary?.focus();
+		details.open = false;
+		return true;
+	}
+
+	function panelHeadingId(questionId: string): string {
+		return `practice-review-${questionId}`;
+	}
+
+	/**
+	 * `<summary>` is exposed as a button, so NVDA is in focus mode after the
+	 * question is expanded. The arrow keys no longer read, and Tab jumps
+	 * straight to the first source link. Moving focus to the panel heading
+	 * hands the reading cursor back to the contnt that just appeared, and the
+	 * panel carries the focus ring through `oxy-focus-container`.
+	 */
+	function focusPanelHeading(event: Event, questionId: string) {
+		const details = event.currentTarget as HTMLDetailsElement;
+		if (!details.open) return;
+		document.getElementById(panelHeadingId(questionId))?.focus();
 	}
 
 	function statusClasses(isCorrect: boolean) {
@@ -89,20 +142,32 @@
 		);
 	}
 
-	function optionClasses(option: PracticeOption) {
+	function optionClasses(option: PracticeOption, selectedId: string) {
 		return cn(
 			'rounded-r-sm border-l-4 py-2 pr-3 pl-3',
 			option.isCorrect
 				? 'border-on-correct-surface bg-correct-surface'
-				: 'border-on-surface-muted bg-surface'
+				: option.id === selectedId
+					? 'border-on-wrong-surface bg-wrong-surface'
+					: 'border-on-surface-muted bg-surface'
 		);
 	}
 
+	/**
+	 * Every option states its verdict in text, not colour alone (WCAG 1.4.1), so
+	 * an option nobody picked still reads "Incorrect" instead of being
+	 * distinguished by the colour.
+	 */
 	function optionNote(option: PracticeOption, selectedId: string): string {
-		if (option.isCorrect && option.id === selectedId) return 'Your answer is correct';
+		if (option.isCorrect && option.id === selectedId) return 'Your answer · Correct';
 		if (option.isCorrect) return 'Correct answer';
-		if (option.id === selectedId) return 'Your answer is not correct';
-		return '';
+		if (option.id === selectedId) return 'Your answer · Incorrect';
+		return 'Incorrect';
+	}
+
+	/** Names the rationale that follows, so it is not read as more question text. */
+	function rationaleLabel(option: PracticeOption): string {
+		return option.isCorrect ? 'Why this answer is correct: ' : 'Why this answer is incorrect: ';
 	}
 
 	/** Only https reference URLs become links, anything else text. */
@@ -132,7 +197,11 @@
 		class="mx-auto mb-12 w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12"
 	>
 		{#if session}
-			<h1 id="summary-heading" class="text-3xl font-bold tracking-tight sm:text-4xl">
+			<h1
+				id="summary-heading"
+				tabindex="-1"
+				class="oxy-focus text-3xl font-bold tracking-tight sm:text-4xl"
+			>
 				Practice summary
 			</h1>
 		{/if}
@@ -169,7 +238,7 @@
 
 				<dl class="grid grid-cols-3 gap-2 sm:gap-4">
 					<div
-						class="borderon-correct-surface rounded-lg border-2 bg-correct-surface px-3 py-3 sm:px-4"
+						class="rounded-lg border-2 border-on-correct-surface bg-correct-surface px-3 py-3 sm:px-4"
 					>
 						<dt class="text-xs font-semibold tracking-wide text-on-surface-muted uppercase">
 							Correct
@@ -186,7 +255,7 @@
 						class="rounded-lg border-2 border-on-wrong-surface bg-wrong-surface px-3 py-3 sm:px-4"
 					>
 						<dt class="text-xs font-semibold tracking-wide text-on-surface-muted uppercase">
-							Not Correct
+							Incorrect
 						</dt>
 						<dd
 							class="mt-1 flex items-center gap-2 font-mono text-3xl font-bold text-on-wrong-surface tabular-nums"
@@ -212,14 +281,15 @@
 				</dl>
 
 				<p class="mt-3 text-xs leading-relaxed font-medium text-on-surface">
-					Skipped questions are not counted as wrong.
+					Skipped questions are not counted as incorrect.
 				</p>
 			</section>
 
 			<section aria-labelledby="review-heading" class="mt-12">
 				<h2 id="review-heading" class="text-lg font-bold">Question review</h2>
-				<p class="mt-1 text-sm text-on-surface-muted">
-					Expand a question to see the explanation, every rationale, and the sources.
+				<p class="mt-1 max-w-prose text-sm text-on-surface-muted">
+					Press Enter on a question to open the explanation, every rationale and the sources. Escape
+					closes an open question; when nothing is open it moves to Back to top.
 				</p>
 
 				{#if review.length === 0}
@@ -234,6 +304,7 @@
 							<li>
 								<details
 									class="group rounded border border-on-surface-muted bg-surface-accent open:border-on-surface-muted"
+									ontoggle={(event) => focusPanelHeading(event, item.question.id)}
 								>
 									<summary
 										class="oxy-focus flex cursor-pointer list-none flex-wrap items-start gap-x-3 gap-y-1.5 rounded p-3 [&::-webkit-details-marker]:hidden"
@@ -244,13 +315,13 @@
 												Correct
 											{:else}
 												<IconWrong class="size-3.5 shrink-0" aria-hidden="true" />
-												Not correct
+												Incorrect
 											{/if}
 										</span>
 										<span
 											class="mt-0.5 shrink-0 font-mono text-xs font-bold text-on-surface-muted tabular-nums"
 										>
-											{item.number}
+											<span class="sr-only">Question </span>{item.number}
 										</span>
 										<span
 											class="line-clamp-2 min-w-0 flex-1 basis-48 text-sm leading-snug font-medium text-on-surface group-open:line-clamp-none"
@@ -263,32 +334,50 @@
 										/>
 									</summary>
 
-									<div class="border-t border-surface-muted px-3 py-3 sm:px-4">
+									<div class="oxy-focus-container border-t border-surface-muted px-3 py-3 sm:px-4">
+										<!--
+											Focus target for the disclosure. 
+											It names the question that just opened, and it gives 
+											heading navigation a stop per question. scroll-mt clears 
+											the sticky session bar.
+										-->
+										<h3
+											id={panelHeadingId(item.question.id)}
+											tabindex="-1"
+											class="sr-only scroll-mt-24"
+										>
+											Question {item.number}, {item.isCorrect ? 'correct' : 'incorrect'}
+										</h3>
+
 										<p class="text-sm leading-relaxed">
 											{#if item.isCorrect}
-												You chose:
-												<strong class="font-semibold">{item.selected.shortLabel}</strong>.
+												You chose <strong class="font-semibold">{item.selected.shortLabel}</strong>.
 											{:else}
-												You chose:
-												<strong class="font-semibold">{item.selected.shortLabel}</strong>. The
-												correct answer is:
+												You chose <strong class="font-semibold">{item.selected.shortLabel}</strong>.
+												The correct answer is
 												<strong class="font-semibold">{item.correct.shortLabel}</strong>.
 											{/if}
 										</p>
 
-										<p class="mt-2 text-sm leading-relaxed text-on-surface">
+										<h4
+											class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase"
+										>
+											Explanation
+										</h4>
+
+										<p class="mt-1 text-sm leading-relaxed text-on-surface">
 											<MarkdownText text={item.question.explanation} />
 										</p>
 
-										<h3
+										<h4
 											class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase"
 										>
 											Answer options
-										</h3>
+										</h4>
 
 										<ul class="mt-2 space-y-2">
 											{#each item.question.options as option, index (option.id)}
-												<li class={optionClasses(option)}>
+												<li class={optionClasses(option, item.selected.id)}>
 													<div class="flex items-start gap-2">
 														<span
 															class="mt-0.5 font-mono text-xs font-bold text-on-surface-muted tabular-nums"
@@ -302,20 +391,17 @@
 														/>
 													</div>
 
-													{#if optionNote(option, item.selected.id)}
-														<p
-															class={cn(
-																'mt-1 text-xs font-bold',
-																option.isCorrect
-																	? 'text-on-correct-surface'
-																	: 'text-on-wrong-surface'
-															)}
-														>
-															{optionNote(option, item.selected.id)}
-														</p>
-													{/if}
+													<p
+														class={cn(
+															'mt-1 text-xs font-bold',
+															option.isCorrect ? 'text-on-correct-surface' : 'text-on-wrong-surface'
+														)}
+													>
+														{optionNote(option, item.selected.id)}
+													</p>
 
 													<p class="mt-1 text-xs leading-relaxed text-on-surface-muted">
+														<span class="sr-only">{rationaleLabel(option)}</span>
 														<MarkdownText text={option.rationale} />
 													</p>
 												</li>
@@ -323,11 +409,11 @@
 										</ul>
 
 										{#if item.question.references.length > 0}
-											<h3
+											<h4
 												class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase"
 											>
 												Sources
-											</h3>
+											</h4>
 
 											<ul class="mt-1 space-y-1 text-xs leading-relaxed text-on-surface-muted">
 												{#each item.question.references as reference, index (index)}

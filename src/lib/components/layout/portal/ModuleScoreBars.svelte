@@ -13,14 +13,19 @@
 		<h2 id="module-heading" class="text-xs font-bold tracking-wide text-on-surface-muted uppercase">
 			By module
 		</h2>
-		<ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-on-surface-muted">
+		<!--
+			Legend for the bars below. The bars and this key are visual only: each
+			module states its own "x of y correct", so announcing "Correct" and
+			"Incorrect" again is noise for a screen reader.
+		-->
+		<ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-on-surface-muted" aria-hidden="true">
 			<li class="flex items-center gap-1.5">
-				<span class="size-2.5 rounded-sm bg-on-correct-surface" aria-hidden="true"></span>
+				<span class="size-2.5 rounded-sm bg-on-correct-surface"></span>
 				Correct
 			</li>
 			<li class="flex items-center gap-1.5">
-				<span class="size-2.5 rounded-sm bg-on-wrong-surface" aria-hidden="true"></span>
-				Wrong
+				<span class="size-2.5 rounded-sm bg-on-wrong-surface"></span>
+				Incorrect
 			</li>
 		</ul>
 	</div>
@@ -30,11 +35,21 @@
 			{@const clipId = `module-bar-${module.moduleId}`}
 			<li>
 				<div class="flex flex-wrap items-baseline gap-x-4 gap-y-0.5">
-					<p class="text-sm font-semibold text-balance">{module.title}</p>
+					<h3 class="text-sm font-semibold text-balance">{module.title}</h3>
 					<p class="ml-auto shrink-0 font-mono text-sm tabular-nums">
-						<span class="font-bold">{module.percent}%</span>
-						<span class="text-on-surface-muted">
-							· {module.correctCount}/{module.questionCount}
+						<!--
+							"X/Y" is read back as "X slash Y" and leaves the
+							reader guessing what the numbers count, so the spoken version
+							spells it out and the compact one stays visual.
+						-->
+						<span class="sr-only">
+							{module.percent} percent, {module.correctCount} of {module.questionCount} correct
+						</span>
+						<span aria-hidden="true">
+							<span class="font-bold">{module.percent}%</span>
+							<span class="text-on-surface-muted">
+								· {module.correctCount}/{module.questionCount}
+							</span>
 						</span>
 					</p>
 				</div>

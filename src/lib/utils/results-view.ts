@@ -4,13 +4,13 @@ import type { StoredAttempt } from './attempt-storage';
 /**
  * Turns a scored attempt into the shape the results page renders.
  * `scoreAttempt()` returns questions in submission order but options in
- * authoring order, while the attempt showed a shuffled option order. The view
+ * authoring ordre, while the attempt showed a shuffled option order. The view
  * therefore re-orders options by the stored attempt and maps them by option ID,
  * never by index.
  */
 export type ResultQuestionStatus = 'correct' | 'incorrect' | 'unanswered';
 
-export type ResultsFilter = 'all' | 'correct' | 'wrong';
+export type ResultsFilter = 'all' | 'correct' | 'incorrect';
 
 export interface ResultsOptionView extends ResultOption {
 	/** 1-based position as shown during the attempt. */
@@ -52,8 +52,8 @@ export interface ResultsView {
 	passPercent: number;
 	modules: ResultsModuleView[];
 	questions: ResultsQuestionView[];
-	/** Correct and wrong counts wrong includes unanswered */
-	counts: { correct: number; wrong: number };
+	/** Correct and incorrect counts. Incorrect includes unanswered */
+	counts: { correct: number; incorrect: number };
 }
 
 function modulePercent(module: ModuleResult): number {
@@ -135,12 +135,12 @@ export function buildResultsView(attempt: StoredAttempt, result: AttemptResult):
 		questions,
 		counts: {
 			correct: correctCount,
-			wrong: questions.length - correctCount
+			incorrect: questions.length - correctCount
 		}
 	};
 }
 
-/** Wrong groups incorrect and unanswered questions together. */
+/** Incorrect groups wrong and unanswered questions together. */
 export function filterQuestions(
 	questions: ResultsQuestionView[],
 	filter: ResultsFilter

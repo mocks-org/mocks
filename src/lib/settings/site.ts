@@ -114,7 +114,7 @@ export const site = {
 		heroTitle: 'Ready for a mock exam?',
 		heroSubtitle: 'Free, unofficial practice built to simulate the real format.',
 		startCta: 'Start a mock exam',
-		infoCta: 'Learn more',
+		infoCta: 'About the mock exam',
 		sampleHeading: 'Not ready for the full exam?',
 		sampleBody: 'Try one question from the practice bank and see how it feels.',
 		practiceTitle: 'Practice Mode',
