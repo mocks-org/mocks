@@ -14,6 +14,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { checkContrast } from './contrast.ts';
 
 const root = process.cwd();
 const themeDir = join(root, 'src/theme');
@@ -44,7 +45,7 @@ if (!existsSync(themeDir)) {
 }
 
 let files = 0;
-let failures = 0;
+let semantics = 0;
 
 for (const file of svelteFiles(themeDir)) {
 	files += 1;
@@ -56,20 +57,44 @@ for (const file of svelteFiles(themeDir)) {
 			if (!match) continue;
 
 			console.error(`${relative(root, file)}:${index + 1}  ${rule.label} — "${match[0].trim()}"`);
-			failures += 1;
+			semantics += 1;
 		}
 	}
 }
 
+const contrast = checkContrast(root);
+for (const failure of contrast.failures) {
+	console.error(failure);
+}
+
+const failures = semantics + contrast.failures.length;
+
 if (failures > 0) {
-	console.error(
-		`\ntheme:check failed: ${failures} semantic marker(s) across ${files} theme file(s).`
-	);
-	console.error('Move them into a #lib component so accessibility fixes reach every fork.');
-	console.error('See docs/fork-your-own.md ("Skin vs core").');
+	const parts = [
+		semantics > 0 ? `${semantics} semantic marker(s)` : null,
+		contrast.failures.length > 0 ? `${contrast.failures.length} contrast pair(s)` : null
+	].filter((part): part is string => part !== null);
+
+	console.error(`\ntheme:check failed: ${parts.join(' and ')} across ${files} theme file(s).`);
+
+	if (semantics > 0) {
+		console.error('Move them into a #lib component so accessibility fixes reach every fork.');
+		console.error('See docs/fork-your-own.md ("Skin vs core").');
+	}
+
+	if (contrast.failures.length > 0) {
+		console.error('Change the value in src/theme/tokens.css until the pair meets its minimum.');
+		console.error('See docs/accessibility-architecture.md ("The palette check").');
+	}
+
 	process.exit(1);
 }
 
 console.log(
 	`theme:check passed: ${files} theme file(s) carry no aria/role/tabindex/landmark markup.`
+);
+console.log(
+	`theme:check passed: ${contrast.pairs} palette pair(s) meet WCAG 2.2 AA; tightest is ` +
+		`${contrast.tightest.label} at ${contrast.tightest.ratio.toFixed(2)}:1 ` +
+		`(min ${contrast.tightest.min}:1).`
 );
