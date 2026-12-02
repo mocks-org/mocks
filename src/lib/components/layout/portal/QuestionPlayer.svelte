@@ -93,7 +93,7 @@
 	}
 </script>
 
-<section aria-labelledby="question-heading" class="w-full max-w-xl min-w-0">
+<section class="w-full max-w-xl min-w-0">
 	<div class="w-full min-w-0 rounded bg-surface-accent p-4 ring-2 ring-on-surface-muted sm:p-5">
 		<p
 			class="text-[11px] font-bold tracking-wide text-on-surface-muted uppercase tabular-nums"
@@ -102,14 +102,22 @@
 			Question {number} of {total}
 		</p>
 
-		<h1
-			id="question-heading"
-			tabindex="-1"
-			class="mt-2 scroll-mt-24 text-base leading-snug font-semibold text-dark sm:text-lg"
-		>
-			<span class="sr-only">Question {number} of {total}. </span>
-			<MarkdownText text={question.stem} />
-		</h1>
+		<!-- Re-key the heading per question, because NVDA caches the old text when 
+		 the same node is mutated and focused in the same frame. The heading also 
+		 sits in the tab order (tabindex="0") so Shift+Tab from the first option 
+		 returns to the stem, so users can re-listen the stem. The svelte-ignore 
+		 below acknowledges that deliberate deviation. -->
+		{#key question.id}
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<h1
+				id="question-heading"
+				tabindex="0"
+				class="oxy-focus mt-2 scroll-mt-24 rounded-sm text-base leading-snug font-semibold text-dark sm:text-lg"
+			>
+				<span class="sr-only">Question {number} of {total}. </span>
+				<MarkdownText text={question.stem} />
+			</h1>
+		{/key}
 
 		<p id="question-help" class="mt-1.5 text-xs text-on-surface-muted">
 			{#if !isPractice}
@@ -121,11 +129,7 @@
 			{/if}
 		</p>
 
-		<fieldset
-			class="mt-4 min-w-0"
-			aria-labelledby="question-heading"
-			aria-describedby="question-help"
-		>
+		<fieldset class="mt-4 min-w-0" aria-describedby="question-help">
 			<legend class="sr-only">Answer options</legend>
 
 			<div class="space-y-2">
