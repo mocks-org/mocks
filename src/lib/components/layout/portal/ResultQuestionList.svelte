@@ -14,7 +14,7 @@
 
 	interface ResultsListProps {
 		questions: ResultsQuestionView[];
-		counts: { correct: number; wrong: number };
+		counts: { correct: number; incorrect: number };
 	}
 
 	let { questions, counts }: ResultsListProps = $props();
@@ -27,12 +27,12 @@
 	const filters = $derived([
 		{ value: 'all' as const, label: 'All', count: questions.length },
 		{ value: 'correct' as const, label: 'Correct', count: counts.correct },
-		{ value: 'wrong' as const, label: 'Wrong', count: counts.wrong }
+		{ value: 'incorrect' as const, label: 'Incorrect', count: counts.incorrect }
 	]);
 
 	function statusLabel(status: ResultQuestionStatus): string {
 		if (status === 'correct') return 'Correct';
-		if (status === 'incorrect') return 'Wrong';
+		if (status === 'incorrect') return 'Incorrect';
 		return 'Not answered';
 	}
 
@@ -56,15 +56,42 @@
 		);
 	}
 
+	/**
+	 * Every option states its verdict in text, not colour alone (WCAG 1.4.1),
+	 * so an option nobody picked still reads "Incorrect" instead of being
+	 * distinguished by color aloen.
+	 */
 	function optionNote(option: ResultsOptionView): string {
-		if (option.isCorrect && option.selected) return 'Your answer · Correct';
+		if (option.selected && option.isCorrect) return 'Your answer · Correct';
+		if (option.selected) return 'Your answer · Incorrect';
 		if (option.isCorrect) return 'Correct answer';
-		if (option.selected) return 'Your answer · Wrong';
-		return '';
+		return 'Incorrect';
+	}
+
+	/** Names the rationale that follows, so it is not read as more question text. */
+	function rationaleLabel(option: ResultsOptionView): string {
+		return option.isCorrect ? 'Why this answer is correct: ' : 'Why this answer is incorrect: ';
 	}
 
 	function safeHref(url: string): string | null {
 		return /^https?:\/\//i.test(url) ? url : null;
+	}
+
+	function panelHeadingId(questionId: string): string {
+		return `review-question-${questionId}`;
+	}
+
+	/**
+	 * `<summary>` is exposed as a button, so NVDA is in focus mode after the
+	 * question is expanded. The arrow keys no longer read, and Tab jumps
+	 * straight to the first source link. Moving focus to the panel heading
+	 * hands the reading cursor back to the content that just appeared, and the
+	 * panel carries the focus ring through `oxy-focus-container`.
+	 */
+	function focusPanelHeading(event: Event, question: ResultsQuestionView) {
+		const details = event.currentTarget as HTMLDetailsElement;
+		if (!details.open) return;
+		document.getElementById(panelHeadingId(question.id))?.focus();
 	}
 
 	function setFilter(next: ResultsFilter) {
@@ -76,7 +103,7 @@
 				? 'All questions'
 				: next === 'correct'
 					? 'Correct questions'
-					: 'Wrong questions';
+					: 'Incorrect questions';
 		announcement = `${label}: showing ${shown} of ${questions.length}.`;
 	}
 </script>
@@ -85,8 +112,9 @@
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div>
 			<h2 id="review-heading" class="text-lg font-bold">Question review</h2>
-			<p class="mt-1 text-sm text-on-surface-muted">
-				Expand a question to see why each answer is right or wrong.
+			<p class="mt-1 max-w-prose text-sm text-on-surface-muted">
+				Press Enter on a question to open the explanation, the answer options and the sources.
+				Escape closes an open question; when nothing is open it moves to Back to top.
 			</p>
 		</div>
 
@@ -116,7 +144,7 @@
 		<p
 			class="mt-5 rounded border border-surface-muted bg-surface-accent p-4 text-sm text-on-surface-muted"
 		>
-			{filter === 'correct' ? 'No correct answers.' : 'No wrong or unanswered questions.'}
+			{filter === 'correct' ? 'No correct answers.' : 'No incorrect or unanswered questions.'}
 		</p>
 	{:else}
 		<ol class="mt-5 space-y-2">
@@ -124,6 +152,7 @@
 				<li>
 					<details
 						class="group rounded border border-surface-muted bg-surface-accent open:border-on-surface-muted"
+						ontoggle={(event) => focusPanelHeading(event, question)}
 					>
 						<summary
 							class="oxy-focus flex cursor-pointer list-none flex-wrap items-start gap-x-3 gap-y-1.5 rounded p-3 [&::-webkit-details-marker]:hidden"
@@ -132,7 +161,7 @@
 							<span
 								class="mt-0.5 shrink-0 font-mono text-xs font-bold text-on-surface-muted tabular-nums"
 							>
-								{question.number}
+								<span class="sr-only">Question </span>{question.number}
 							</span>
 							<span
 								class="line-clamp-2 min-w-0 flex-1 basis-48 text-sm leading-snug font-medium text-on-surface group-open:line-clamp-none"
@@ -145,10 +174,15 @@
 							/>
 						</summary>
 
-						<div class="border-t border-surface-muted px-3 py-3 sm:px-4">
-							<p class="mb-2 font-mono text-xs text-on-surface-muted">
-								Question ID: <span class="select-all">{question.id}</span>
-							</p>
+						<div class="oxy-focus-container border-t border-surface-muted px-3 py-3 sm:px-4">
+							<!--
+								Focus target for the disclosure, it names the question that just 
+								opened, and it gives heading navigation a stop per question. 
+								scroll-mt clears the sticky session bar.
+							-->
+							<h3 id={panelHeadingId(question.id)} tabindex="-1" class="sr-only scroll-mt-24">
+								Question {question.number}, {statusLabel(question.status).toLowerCase()}
+							</h3>
 
 							<p class="text-sm leading-relaxed">
 								{#if question.status === 'correct'}
@@ -163,13 +197,17 @@
 								{/if}
 							</p>
 
-							<p class="mt-2 text-sm leading-relaxed text-on-surface-muted">
+							<h4 class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase">
+								Explanation
+							</h4>
+
+							<p class="mt-1 text-sm leading-relaxed text-on-surface-muted">
 								<MarkdownText text={question.explanation} />
 							</p>
 
-							<h3 class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase">
+							<h4 class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase">
 								Answer options
-							</h3>
+							</h4>
 
 							<ul class="mt-2 space-y-2">
 								{#each question.options as option (option.id)}
@@ -187,18 +225,17 @@
 											/>
 										</div>
 
-										{#if optionNote(option)}
-											<p
-												class={cn(
-													'mt-1 text-xs font-bold',
-													option.isCorrect ? 'text-on-correct-surface' : 'text-on-wrong-surface'
-												)}
-											>
-												{optionNote(option)}
-											</p>
-										{/if}
+										<p
+											class={cn(
+												'mt-1 text-xs font-bold',
+												option.isCorrect ? 'text-on-correct-surface' : 'text-on-wrong-surface'
+											)}
+										>
+											{optionNote(option)}
+										</p>
 
 										<p class="mt-1 text-xs leading-relaxed text-on-surface-muted">
+											<span class="sr-only">{rationaleLabel(option)}</span>
 											<MarkdownText text={option.rationale} />
 										</p>
 									</li>
@@ -206,9 +243,9 @@
 							</ul>
 
 							{#if question.references.length > 0}
-								<h3 class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase">
+								<h4 class="mt-4 text-xs font-bold tracking-wide text-on-surface-muted uppercase">
 									Sources
-								</h3>
+								</h4>
 
 								<ul class="mt-1 space-y-1 text-xs leading-relaxed text-on-surface-muted">
 									{#each question.references as reference, index (index)}
@@ -233,6 +270,10 @@
 									{/each}
 								</ul>
 							{/if}
+
+							<p class="mt-4 font-mono text-xs text-on-surface-muted">
+								Question ID: <span class="select-all">{question.id}</span>
+							</p>
 						</div>
 					</details>
 				</li>
