@@ -22,7 +22,7 @@
 
 	// Icons
 	import IconArrowLeft from '~icons/oxy/arrow-left';
-
+	import IconLoadQuestion from '~icons/oxy/database-search';
 	let { data }: PageProps = $props();
 
 	const questionsEndpoint = $derived(
@@ -232,8 +232,11 @@
 		class="mx-auto flex w-full max-w-8xl flex-1 justify-center px-4 py-8 pb-28 sm:px-6 lg:pt-12"
 	>
 		{#if loading}
-			<p role="status" class="self-start text-sm text-on-surface-muted">
-				Loading the exam questions…
+			<p role="status" class="text-medium self-center text-on-surface">
+				<span class="inline-flex items-center gap-2">
+					<IconLoadQuestion class="size-4 text-dark" aria-hidden="true" />Finding your exam
+					questions…
+				</span>
 			</p>
 		{:else if errorMessage}
 			<div
