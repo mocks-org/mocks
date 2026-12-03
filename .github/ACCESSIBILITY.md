@@ -17,12 +17,13 @@ Conformance is a property of a rendered site with a particular theme, copy, and 
 | Guarantee                                                                                                          | Where it is enforced                                                                       |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | Landmarks, labelled navigation, and a skip link come from core shells, so a theme cannot drop them by accident     | `src/lib/components/layout/`, composed by `src/theme/Header.svelte` and the session header |
+| Every page is reachable from the navigation and from an HTML site map, so SC 2.4.5 has two mechanisms              | `src/routes/(site)/site-map/`, built from `site.ts` and the published exams in D1          |
 | Accessible names, roles, focus targets, and landmarks stay out of the fork-owned theme                             | `pnpm theme:check`, part of `pnpm check` and the PR gate                                   |
 | Text and focus-indicator pairs in the palette meet SC 1.4.3 and SC 1.4.11                                          | `scripts/theme/contrast.ts`, run by `pnpm theme:check`                                     |
 | Question content is parsed into text runs and rendered without `{@html}` (raw HTML stays literal text)             | `src/lib/utils/markdown-text.ts`                                                           |
 | Reference URLs become links only when they start with `http://` or `https://`                                      | The player and the results list                                                            |
 | Focus moves to the feedback after an answer, and back to the prompt on retry (in the homepage sample widget)       | `SiteSampleQuestion.svelte`                                                                |
-| Five routes are scanned with axe at 320px and 1280px, with WCAG A/AA, the AAA rules axe defines, and best practice | `e2e/a11y.e2e.ts`, run by `pnpm test:a11y` in the PR gate                                  |
+| Six routes are scanned with axe at 320px and 1280px, with WCAG A/AA, the AAA rules axe defines, and best practice  | `e2e/a11y.e2e.ts`, run by `pnpm test:a11y` in the PR gate                                  |
 | Contrast is a required axe rule at both widths, an `incomplete` result is annotated for review rather than ignored | `e2e/a11y.e2e.ts`                                                                          |
 | Type and template warnings fail `pnpm check`                                                                       | `svelte-check --fail-on-warnings` in `pnpm check`                                          |
 
@@ -37,7 +38,7 @@ Question-level rules, as plain language, no option-number references, no colour-
 ## Known limitations
 
 - **Axe is a subset.** A green run means "no machine-detectable violations". The test file says so itself, and it does not replace manual keyboard, screen-reader, zoom, forced-colors, and reduced-motion checks.
-- **Five routes, not every state.** The scan covers home, about, the accessibility placeholder, the exam lobby, and the authoring tool. An attempt in progress, the results list, and the practice summary are not scanned.
+- **Six routes, not every state.** The scan covers home, about, the accessibility placeholder, the site map, the exam lobby, and the authoring tool. An attempt in progress, the results list, and the practice summary are not scanned.
 - **Demo content only.** The gate seeds the ten-question demo. A real pack's wording and structure are the pack's responsibility.
 - **No scheduled manual audit.** Manual checks happen when a change needs them, not on a fixed cadence, and there is no testing with disabled participants upstream.
 - **A fork can regress anything.** Palette, type scale, copy, and layout live in the fork. `theme:check` measures the palette pairs the upstream components compose, but it cannot see a new pairing a fork invents, and it does not measure type scale or layout.
