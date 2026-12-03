@@ -50,11 +50,14 @@
 		</p>
 		<small class="inline-flex items-center gap-2 text-[12px] font-semibold">
 			{#each site.licenseLinks as license, index (license.label)}
-				{#if index > 0}<span class="size-1 rounded bg-on-surface-muted"></span>{/if}
-				{#if license.prefix}{license.prefix}{/if}
+				{@const prefix = license.prefix ? `${license.prefix} ` : ''}
+				{#if index > 0}
+					<span class="size-1 rounded bg-on-surface-muted" aria-hidden="true"></span>
+				{/if}
+				<!-- The prefix stays inside the link so its purpose survives link-only navigation (SC 2.4.9) -->
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- licence URLs are external -->
 				<a href={license.href} target="_blank" rel="noopener noreferrer" class={linkClasses}>
-					{license.label}
+					{prefix}{license.label} <span class="sr-only">licence</span>
 					<span class="sr-only">(opens in a new tab)</span>
 				</a>
 			{/each}
