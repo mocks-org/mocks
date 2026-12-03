@@ -194,7 +194,7 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto mb-12 w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12"
+		class="mx-auto mb-20 w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12"
 	>
 		{#if session}
 			<h1
