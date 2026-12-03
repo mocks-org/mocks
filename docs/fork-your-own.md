@@ -81,6 +81,7 @@ For anything visual (spacing, type scale, arrangement, palette) edit `src/theme/
 - `site.url` must not have a trailing slash, and it should match the origin users actually visit, otherwise canonical links point at the wrong host.
 - Exam titles are spelled out for screen readers (`CPACC` → “C P A C C”) by the `ExamTitle` component, so an initialism is not read as a word. If the featured exam is an acronym, put its expansion in `home.heroSubtitle` once. If an acronym is normally said as a word (LEED, SHRM), add its spoken form to `pronunciations`.
 - `/sitemap.xml` is generated per request from `site.url`, the header and footer links in `site.ts`, and every published exam in D1. Install a pack, seed the database, and its `/portal/<exam>` and `/portal/<exam>/start` pages appear in the sitemap with no file to edit.
+- `/site-map` is the HTML counterpart: it lists the header and footer links from `site.ts` and every published exam, so it needs no edit when you install a pack. It is what gives each page a second way to be found (WCAG 2.2 SC 2.4.5). A fork that merges this page in must add `{ id: '/(site)/site-map', label: 'Site map' }` to `headerLinks` and `footerLinks` in its own `site.ts`, because that file is fork-owned.
 - `/robots.txt` is generated too and points crawlers at the sitemap, so both follow `site.url` in a fork.
 
 Then replace the prose in the two `.svx` pages:
