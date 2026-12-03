@@ -123,7 +123,7 @@
 				<button
 					type="button"
 					class={cn(
-						'oxy-focus rounded-full border-2 px-3 py-1 text-xs font-semibold transition-colors duration-200',
+						'oxy-focus inline-flex min-h-11 items-center rounded-full border-2 px-3 py-1 text-xs font-semibold transition-colors duration-200',
 						filter === option.value
 							? 'border-dark bg-dark text-light'
 							: 'border-on-surface-muted bg-surface-accent text-on-surface hover:bg-surface'

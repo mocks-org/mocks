@@ -17,7 +17,7 @@
 					href="https://oxypteros.com"
 					target="_blank"
 					rel="external noreferrer"
-					class="oxy-focus rounded px-px"
+					class="oxy-focus inline-flex size-11 items-center justify-center rounded"
 				>
 					<IconPi class="size-2.75" aria-hidden="true" />
 					<span class="sr-only">Designed and developed by Oxypteros (opens in a new tab)</span>

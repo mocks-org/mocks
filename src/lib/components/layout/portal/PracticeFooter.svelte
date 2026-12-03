@@ -130,7 +130,7 @@
 					size="sm"
 					type="button"
 					id="practice-top"
-					class="px-2 sm:px-4"
+					class="min-w-11 px-2 sm:px-4"
 					aria-label="Back to top"
 					onclick={backToTop}
 				>
