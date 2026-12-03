@@ -70,10 +70,14 @@ export const site = {
 	/** First year in the footer copyright range. */
 	startYear: 2026,
 
-	headerLinks: [{ id: '/(site)/about', label: 'About' }] as const satisfies readonly SiteNavLink[],
+	headerLinks: [
+		{ id: '/(site)/about', label: 'About' },
+		{ id: '/(site)/site-map', label: 'Site map' }
+	] as const satisfies readonly SiteNavLink[],
 
 	footerLinks: [
-		{ id: '/(site)/accessibility', label: 'Accessibility' }
+		{ id: '/(site)/accessibility', label: 'Accessibility' },
+		{ id: '/(site)/site-map', label: 'Site map' }
 	] as const satisfies readonly SiteNavLink[],
 
 	social: [
