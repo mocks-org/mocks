@@ -331,8 +331,8 @@
 	>
 		<span
 			class={collapsed
-				? 'pointer-events-none flex size-9 items-center justify-center'
-				: 'pointer-events-none flex min-h-9 items-center gap-1.5 px-1 py-1 sm:px-2'}
+				? 'pointer-events-none flex size-11 items-center justify-center'
+				: 'pointer-events-none flex min-h-11 items-center gap-1.5 px-1 py-1 sm:px-2'}
 			aria-hidden="true"
 		>
 			<IconTime class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />

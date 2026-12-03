@@ -101,7 +101,7 @@
 					Current
 				</li>
 			</ul>
-			<ul class="mt-5 grid grid-cols-6 gap-2 sm:grid-cols-10">
+			<ul class="mt-5 grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-2">
 				{#each questions as question, index (question.id)}
 					<li>
 						<button

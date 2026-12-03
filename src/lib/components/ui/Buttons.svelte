@@ -37,11 +37,11 @@
 	};
 
 	const sizeClasses: Record<MocksButtonSize, string> = {
-		icon: 'size-9',
-		sm: 'min-h-9 px-4 py-1.5 text-xs',
+		icon: 'size-11',
+		sm: 'min-h-11 px-4 py-1.5 text-xs',
 		md: 'min-h-11 gap-1.5 px-2.5 text-sm',
 		lg: 'min-h-12 px-5 py-3 text-base',
-		navLink: 'h-fit py-0.5'
+		navLink: 'min-h-11 min-w-11 py-0.5'
 	};
 
 	let mergedClass = $derived(

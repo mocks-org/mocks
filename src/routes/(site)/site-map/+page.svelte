@@ -1,0 +1,93 @@
+<script lang="ts">
+	import type { PageProps } from './$types';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import Seo from '#lib/components/seo/Seo.svelte';
+	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
+	import { site } from '#lib/settings/site';
+
+	let { data }: PageProps = $props();
+
+	const homeHref = resolve('/(site)');
+
+	/**
+	 * The static pages come from the same arrays the header and footer render, so
+	 * a page added to `site.ts` appears here without a second edit. `RouteId` on
+	 * those arrays is what keeps every entry a real route.
+	 */
+	const siteLinks = [...site.headerLinks, ...site.footerLinks].filter(
+		(link, index, all) => all.findIndex((other) => other.id === link.id) === index
+	);
+
+	/** `resolve()` is overloaded per route id, so narrow the union as `NavLinks` does. */
+	const hrefFor = (id: (typeof siteLinks)[number]['id']) => resolve(id as '/(site)');
+
+	const linkClass =
+		'oxy-focus rounded-sm font-medium underline underline-offset-2 hover:decoration-2';
+</script>
+
+<Seo
+	title="Site map"
+	description="Every page on {site.name}: the mock exams, practice, and the pages about the project."
+/>
+
+<article class="mt-12 pb-24">
+	<h1 class="max-w-3xl text-5xl leading-tight font-bold tracking-tight text-balance sm:text-6xl">
+		Site map
+	</h1>
+	<p class="mt-4 max-w-xl text-lg leading-relaxed font-medium text-pretty text-on-surface-muted">
+		Every page on {site.name}, in one place. Use it when the navigation bar is not the easiest way
+		to find what you need.
+	</p>
+
+	<div class="mt-12 grid max-w-3xl gap-12 sm:grid-cols-2">
+		<section aria-labelledby="site-map-practice">
+			<h2
+				id="site-map-practice"
+				class="font-mono text-xs font-bold tracking-wider text-on-surface-muted uppercase"
+			>
+				Practice
+			</h2>
+			<ul class="mt-4 space-y-3">
+				<li>
+					<a class={linkClass} href={homeHref}>Home</a>
+				</li>
+				{#each data.exams as exam (exam.slug)}
+					<li>
+						<a class={linkClass} href={resolve('/portal/[exam]', { exam: exam.slug })}>
+							<ExamTitle title={exam.title} /> exam information
+						</a>
+						<span class="block text-sm text-on-surface-muted">{exam.provider}</span>
+					</li>
+					<li>
+						<a class={linkClass} href={resolve('/portal/[exam]/start', { exam: exam.slug })}>
+							Start the <ExamTitle title={exam.title} /> mock exam
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<section aria-labelledby="site-map-about">
+			<h2
+				id="site-map-about"
+				class="font-mono text-xs font-bold tracking-wider text-on-surface-muted uppercase"
+			>
+				About this site
+			</h2>
+			<ul class="mt-4 space-y-3">
+				{#each siteLinks as link (link.id)}
+					<li>
+						<a
+							class={linkClass}
+							href={hrefFor(link.id)}
+							aria-current={page.route.id === link.id ? 'page' : undefined}
+						>
+							{link.label}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	</div>
+</article>

@@ -77,6 +77,7 @@ const TARGETS: ScanTarget[] = [
 	{ name: 'home', path: '/' },
 	{ name: 'about', path: '/about' },
 	{ name: 'accessibility statement', path: '/accessibility' },
+	{ name: 'site map', path: '/site-map' },
 	// Covers the session chrome (`#theme/SessionHeader.svelte`) on the lobby.
 	{ name: 'exam lobby', path: '/portal/cpacc-demo/start' },
 	// The authoring tool uses the same bar without sticky positioning.
