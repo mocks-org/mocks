@@ -20,4 +20,16 @@ describe('buildSitemap', () => {
 
 		expect(xml).toContain('q=a&amp;b=1');
 	});
+
+	it('adds a lastmod to every entry when one is provided', () => {
+		const xml = buildSitemap(['/', '/about'], 'https://example.com', '2026-12-04');
+
+		expect(xml.match(/<lastmod>2026-12-04<\/lastmod>/g)).toHaveLength(2);
+	});
+
+	it('omits lastmod when none is provided', () => {
+		const xml = buildSitemap(['/', '/about'], 'https://example.com');
+
+		expect(xml).not.toContain('<lastmod>');
+	});
 });
