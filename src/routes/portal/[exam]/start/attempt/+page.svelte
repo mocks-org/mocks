@@ -5,12 +5,15 @@
 	import { resolve } from '$app/paths';
 	import type { AttemptQuestion } from '#lib/domain/types';
 	import Button from '#lib/components/ui/Buttons.svelte';
+	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import ExamTimer from '#lib/components/layout/portal/ExamTimer.svelte';
-	import FullscreenButton from '#lib/components/layout/portal/FullscreenButton.svelte';
+	import ExamMenu from '#lib/components/layout/portal/ExamMenu.svelte';
 	import QuestionPlayer from '#lib/components/layout/portal/QuestionPlayer.svelte';
 	import ExamReviewDialog from '#lib/components/layout/portal/ExamReviewDialog.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
+	import { getAttemptNav } from '#lib/utils/attempt-nav.svelte';
+	import { ExamTimerSession } from '#lib/utils/exam-timer-session.svelte';
 	import {
 		createAttempt,
 		readAttempt,
@@ -21,9 +24,13 @@
 	import { readExamDuration } from '#lib/utils/exam-duration';
 
 	// Icons
-	import IconArrowLeft from '~icons/oxy/arrow-left';
 	import IconLoadQuestion from '~icons/oxy/database-search';
+
 	let { data }: PageProps = $props();
+
+	// The footer that this layout renders is the attempt's navigation, so the
+	// page publishes its handlers on the shared object.
+	const nav = getAttemptNav();
 
 	const questionsEndpoint = $derived(
 		resolve('/portal/[exam]/start/attempt/questions', { exam: data.exam.slug })
@@ -31,18 +38,17 @@
 	const resultsHref = $derived(resolve('/portal/[exam]/results', { exam: data.exam.slug }));
 
 	let attempt = $state<StoredAttempt | null>(null);
+	let timer = $state<ExamTimerSession | null>(null);
 	let loading = $state(true);
 	let errorMessage = $state('');
 	let announcement = $state('');
 	let reviewOpen = $state(false);
-	let reviewButton = $state<HTMLElement | null>(null);
 	let submitted = false;
 
 	// The time limit chosen on the exam page, read once on mount. The attempt
 	// records it , so a resumed attempt keeps the limit it started with.
 	let chosenDuration = $state<number | null>(null);
 	const configuredDuration = $derived(chosenDuration ?? data.exam.durationMinutes);
-	const attemptDuration = $derived(attempt?.durationMinutes ?? configuredDuration);
 
 	const total = $derived(attempt?.questions.length ?? data.exam.questionCount);
 	const currentIndex = $derived(attempt?.currentIndex ?? 0);
@@ -52,6 +58,15 @@
 	);
 	const flagged = $derived(attempt && question ? Boolean(attempt.flags[question.id]) : false);
 
+	nav.goTo = goTo;
+	nav.onReview = () => (reviewOpen = true);
+
+	// The footers Previous/Next read these, so keep them in step with the page.
+	$effect(() => {
+		nav.currentIndex = currentIndex;
+		nav.total = attempt?.questions.length ?? 0;
+	});
+
 	onMount(() => {
 		// Browser Back opens the footer's Exit dialog. Closes the Review dialog
 		// first so two modals are never stacked.
@@ -60,7 +75,7 @@
 			reviewOpen = false;
 		};
 
-		window.addEventListener('mocks:attempt-exit-request', handleExitRequest);
+		window.addEventListener('mocks:attempt-close-review', handleExitRequest);
 
 		chosenDuration = readExamDuration(data.exam.slug);
 		const stored = readAttempt(data.exam.slug);
@@ -68,13 +83,29 @@
 		if (stored) {
 			attempt = stored;
 			loading = false;
+			startTimer();
 			void focusHeading();
 		} else {
 			void loadQuestions();
 		}
 
-		return () => window.removeEventListener('mocks:attempt-exit-request', handleExitRequest);
+		return () => {
+			window.removeEventListener('mocks:attempt-close-review', handleExitRequest);
+			timer?.stop();
+		};
 	});
+
+	function startTimer() {
+		if (!attempt || timer) return;
+
+		timer = new ExamTimerSession({
+			durationMinutes: attempt.durationMinutes ?? configuredDuration,
+			examSlug: data.exam.slug,
+			running: true,
+			onTimeUp: handleTimeUp
+		});
+		timer.start();
+	}
 
 	async function loadQuestions() {
 		loading = true;
@@ -102,6 +133,7 @@
 
 			attempt = createAttempt(data.exam.slug, payload.questions, configuredDuration);
 			writeAttempt(attempt);
+			startTimer();
 		} catch {
 			errorMessage = 'The exam questions could not be loaded. Check your connection and try again.';
 		} finally {
@@ -125,6 +157,16 @@
 
 		attempt.answers[question.id] = optionId;
 		persist();
+	}
+
+	function clearAnswer() {
+		if (!attempt || !question || !attempt.answers[question.id]) return;
+
+		delete attempt.answers[question.id];
+		persist();
+		announcement = `Answer cleared. Question ${currentIndex + 1} is now unanswered.`;
+		// The Clear button unmounts with the selection, so move focus to the stem.
+		void focusHeading();
 	}
 
 	function toggleFlag() {
@@ -155,11 +197,30 @@
 		void focusHeading();
 	}
 
+	function handleNext() {
+		if (!attempt) return;
+
+		if (currentIndex >= attempt.questions.length - 1) {
+			requestSubmit();
+			return;
+		}
+
+		goTo(currentIndex + 1);
+	}
+
+	function requestExit() {
+		window.dispatchEvent(new Event('mocks:attempt-open-exit'));
+	}
+
+	function requestSubmit() {
+		window.dispatchEvent(new Event('mocks:attempt-open-submit'));
+	}
+
 	function handleReviewOpenChange(open: boolean) {
 		reviewOpen = open;
 
 		if (!open) {
-			reviewButton?.focus();
+			nav.focusReview();
 		}
 	}
 
@@ -185,39 +246,19 @@
 	{#if attempt}
 		<SessionHeader brand>
 			{#snippet leading()}
-				<Button
-					variant="ghost"
-					size="sm"
-					type="button"
-					class="px-2 disabled:opacity-60 disabled:hover:cursor-not-allowed"
-					aria-label="Previous question"
-					disabled={currentIndex === 0}
-					onclick={() => goTo(currentIndex - 1)}
+				<p
+					lang={data.exam.contentLocale}
+					class="min-w-0 flex-1 truncate text-sm font-semibold text-on-surface"
 				>
-					<IconArrowLeft class="size-4" aria-hidden="true" />
-					Previous
-				</Button>
+					<ExamTitle title={data.exam.title} />
+				</p>
 			{/snippet}
 
 			{#snippet actions()}
-				<ExamTimer
-					durationMinutes={attemptDuration}
-					examSlug={data.exam.slug}
-					running
-					onTimeUp={handleTimeUp}
-				/>
-				<span class="h-3 w-0.5 bg-primary-accent" aria-hidden="true"></span>
-				<FullscreenButton />
-				<Button
-					size="sm"
-					type="button"
-					bind:ref={reviewButton}
-					aria-label="Review questions"
-					aria-haspopup="dialog"
-					onclick={() => (reviewOpen = true)}
-				>
-					Review
-				</Button>
+				{#if timer}
+					<ExamTimer session={timer} />
+					<ExamMenu session={timer} onSubmit={requestSubmit} onExit={requestExit} />
+				{/if}
 			{/snippet}
 		</SessionHeader>
 	{:else}
@@ -229,7 +270,7 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto flex w-full max-w-8xl flex-1 justify-center px-4 py-8 pb-28 sm:px-6 lg:pt-12"
+		class="mx-auto flex w-full max-w-8xl flex-1 items-center justify-center px-4 py-8 pb-28 sm:px-6 lg:pt-12"
 	>
 		{#if loading}
 			<p role="status" class="text-medium self-center text-on-surface">
@@ -256,8 +297,9 @@
 				{flagged}
 				isLast={currentIndex === total - 1}
 				onselect={selectOption}
-				onnext={() => goTo(currentIndex + 1)}
+				onnext={handleNext}
 				onflag={toggleFlag}
+				onclear={clearAnswer}
 			/>
 		{/if}
 	</main>

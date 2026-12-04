@@ -42,8 +42,8 @@
 	Run `pnpm theme:check` after editing.
 -->
 <SessionHeaderShell {skipLink} {innerClass} class={cn(sticky && 'sticky top-0 z-20', className)}>
-	<div class="flex min-w-0 flex-wrap items-center gap-2">
-		{#if brand}<BrandMark separator />{/if}
+	<div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+		{#if brand}<BrandMark separator responsive={false} />{/if}
 		{#if title}
 			<p class="min-w-0 truncate text-sm font-semibold text-on-surface">{title}</p>
 		{/if}

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Button from '#lib/components/ui/Buttons.svelte';
@@ -11,17 +11,31 @@
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import { clearAttempt } from '#lib/utils/attempt-storage';
 	import { clearExamTimer } from '#lib/utils/exam-timer-storage';
+	import { ExamTimerSession } from '#lib/utils/exam-timer-session.svelte';
 	import { readExamDuration } from '#lib/utils/exam-duration';
 
 	let { data }: PageProps = $props();
 
 	const attemptHref = $derived(resolve('/portal/[exam]/start/attempt', { exam: data.exam.slug }));
 
-	// The limit picked on the exam page. The timer re-derives its display from
-	// the prop, so it updates as soon as this is read on mount
+	// The limit picked on the exam page. The timer session re-derives its display
+	// from this value, so it updates as soon as it is read on mount
 	let chosenDuration = $state<number | null>(null);
 	const durationMinutes = $derived(chosenDuration ?? data.exam.durationMinutes);
 	const extended = $derived(durationMinutes !== data.exam.durationMinutes);
+
+	// The lobby previews the duration without counting down
+	const timerSession = untrack(
+		() =>
+			new ExamTimerSession({
+				durationMinutes: data.exam.durationMinutes,
+				examSlug: data.exam.slug
+			})
+	);
+
+	$effect(() => {
+		timerSession.updateDuration(durationMinutes);
+	});
 
 	let countingDown = $state(false);
 	let count = $state(3);
@@ -100,7 +114,7 @@
 <div class="flex min-h-dvh flex-col">
 	<SessionHeader title="Exam lobby">
 		{#snippet actions()}
-			<ExamTimer {durationMinutes} examSlug={data.exam.slug} />
+			<ExamTimer session={timerSession} />
 			<span class="hidden h-3 w-0.5 bg-primary-accent lg:block" aria-hidden="true"></span>
 			<FullscreenButton />
 		{/snippet}
