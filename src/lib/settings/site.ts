@@ -47,6 +47,13 @@ export const site = {
 	 */
 	url: 'https://mocks.oxypteros.com',
 
+	/**
+	 * Date of the last content change, emitted as `<lastmod>` in `sitemap.xml`.
+	 * Update it when you edit the site copy or install a new content pack.
+	 * Use an ISO date (`YYYY-MM-DD`); a date that is always "now" is ignored.
+	 */
+	contentUpdatedAt: '2026-12-04',
+
 	/** Document language, for example `en`. */
 	locale: 'en',
 
