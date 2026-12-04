@@ -109,6 +109,7 @@
 	title="Start {data.exam.title} mock exam"
 	description="Read the exam details and tips, then start your timed {data.exam
 		.title} practice exam."
+	index={false}
 />
 
 <div class="flex min-h-dvh flex-col">
