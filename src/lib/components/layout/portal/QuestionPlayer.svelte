@@ -12,7 +12,7 @@
 	import IconWrong from '~icons/oxy/circle-x';
 	import IconFlag from '~icons/oxy/flag-triangle-left';
 	import IconFlagOff from '~icons/oxy/flag-triangle-right-active';
-
+	import IconClear from '~icons/oxy/eraser';
 	interface Props {
 		question: AttemptQuestion;
 		number: number;
@@ -23,6 +23,8 @@
 		onselect: (optionId: string) => void;
 		onnext: () => void;
 		onflag?: () => void;
+		/** Exam mode only. Clears the current selection. */
+		onclear?: () => void;
 		/** Practice swaps Flag for Check answer and reveals feedback after checking. */
 		mode?: 'exam' | 'practice';
 		feedback?: PracticeFeedback | null;
@@ -41,6 +43,7 @@
 		onselect,
 		onnext,
 		onflag,
+		onclear,
 		mode = 'exam',
 		feedback = null,
 		oncheck,
@@ -121,7 +124,7 @@
 
 		<p id="question-help" class="mt-1.5 text-xs text-on-surface-muted">
 			{#if !isPractice}
-				Choose one answer.
+				{selectedOptionId ? 'Answer recorded. Change it or continue.' : 'Choose one answer.'}
 			{:else if checked}
 				This answer is registered.
 			{:else}
@@ -280,9 +283,7 @@
 			</section>
 		{/if}
 
-		<div
-			class="mt-4 flex items-center justify-between gap-4 border-t-2 border-on-surface-muted pt-3"
-		>
+		<div class="mt-4 flex flex-col items-center gap-2 border-t-2 border-on-surface-muted pt-3">
 			{#if isPractice}
 				{#if checked}
 					<Button size="sm" class="min-w-20" type="button" onclick={isLast ? onfinish : onnext}>
@@ -304,18 +305,35 @@
 					</Button>
 				{/if}
 			{:else}
-				<Button size="sm" class="min-w-20" type="button" disabled={isLast} onclick={onnext}>
-					Next
+				<Button
+					variant={isLast ? 'danger' : 'primary'}
+					size="md"
+					class="w-full"
+					type="button"
+					disabled={!selectedOptionId}
+					aria-describedby="question-help"
+					onclick={onnext}
+				>
+					{isLast ? 'Submit exam' : `Question ${number + 1}`}
 					<IconNext aria-hidden="true" />
 				</Button>
-				<Button variant="ghost" size="sm" type="button" aria-pressed={flagged} onclick={onflag}>
-					{#if flagged}
-						<IconFlagOff class="text-dark" aria-hidden="true" />
-					{:else}
-						<IconFlag class="text-dark" aria-hidden="true" />
+
+				<div class="flex w-full flex-wrap items-center justify-between gap-1">
+					<Button variant="ghost" size="sm" type="button" aria-pressed={flagged} onclick={onflag}>
+						{#if flagged}
+							<IconFlagOff class="text-dark" aria-hidden="true" />
+							Flagged for review
+						{:else}
+							<IconFlag class="text-dark" aria-hidden="true" />
+							Flag for review
+						{/if}
+					</Button>
+					{#if selectedOptionId}
+						<Button variant="ghost" size="sm" type="button" onclick={onclear}>
+							<IconClear class="text-dark" aria-hidden="true" />Clear answer
+						</Button>
 					{/if}
-					Flag for review
-				</Button>
+				</div>
 			{/if}
 		</div>
 
@@ -327,14 +345,6 @@
 					This is the last question. Skipping it ends the session.
 				{/if}
 			</p>
-		{:else if !isPractice && isLast}
-			<p class="mt-2 text-xs text-on-surface">
-				This is the last question. Review your answers or end the exam.
-			</p>
-		{/if}
-
-		{#if !isPractice && flagged}
-			<p class="mt-2 text-right text-xs font-semibold text-on-surface">This question is flagged.</p>
 		{/if}
 	</div>
 </section>
