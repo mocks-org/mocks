@@ -6,11 +6,12 @@ import axe, { type Result } from 'axe-core';
  * Automated accessibility gate for pull requests into `main`.
  *
  * A green run means "no machine-detectable violations". It does not replace the
- * manual keyboard, screen-reader, zoom, forced-colors, and reduced-motion checks.
+ * manual keyboard, screen-reader, zoom, forced-colors, and reduced-motion
+ * checks.
  *
  * Tags: axe has no `wcag21aaa` or `wcag22aaaa`. Unknown tags are silently
- * ignored, so the only AAA tag is `wcag2aaa`. The guard test at the bottom fails
- * if the AAA rules stop running.
+ * ignored, so the only AAA tag is `wcag2aaa`. The guard test at the bottom
+ * fails if the AAA rules stop running.
  */
 const AXE_TAGS = [
 	'wcag2a',
@@ -41,7 +42,125 @@ const VIEWPORTS = [
 	{ name: 'desktop 1280', width: 1280, height: 900 }
 ];
 
-type Seed = 'attempt' | 'practice-summary';
+/**
+ * A fixed practice session injected before navigation, so the summary page
+ * renders its review instead of the empty "no session found" state. It is not
+ * read from the bank on purpose. The page itself needs no server round trip.
+ */
+const PRACTICE_SUMMARY_SESSION = {
+	examSlug: 'cpacc-demo',
+	startedAt: Date.now(),
+	currentIndex: 0,
+	questions: [
+		{
+			id: 'e2e-practice-summary-0001',
+			moduleId: 'general',
+			type: 'single',
+			stem: 'Accessibility only concerns people who use screen readers.',
+			options: [
+				{
+					id: 'true',
+					text: 'True',
+					shortLabel: 'True',
+					rationale: 'Accessibility is much broader than screen-reader use.',
+					isCorrect: false
+				},
+				{
+					id: 'false',
+					text: 'False',
+					shortLabel: 'False',
+					rationale: 'Correct: accessibility covers many disabilities and situations.',
+					isCorrect: true
+				}
+			],
+			explanation:
+				'Accessibility covers a wide range of disabilities and situations, including low vision, hearing, motor, cognitive, and temporary or situational limitations.',
+			references: [
+				{
+					kind: 'web',
+					title: 'Demo reference: who accessibility helps',
+					url: 'https://example.org/demo/audiences'
+				}
+			]
+		},
+		{
+			id: 'e2e-practice-summary-0002',
+			moduleId: 'general',
+			type: 'single',
+			stem: 'Descriptive link text helps screen-reader users understand a link out of context.',
+			options: [
+				{
+					id: 'true',
+					text: 'True',
+					shortLabel: 'True',
+					rationale: 'Correct: descriptive text stays meaningful in a list of links.',
+					isCorrect: true
+				},
+				{
+					id: 'false',
+					text: 'False',
+					shortLabel: 'False',
+					rationale: 'Link text is often read out of context, so it has to stand alone.',
+					isCorrect: false
+				}
+			],
+			explanation:
+				'Screen-reader users often navigate by link list, where each link is read alone.',
+			references: [
+				{
+					kind: 'web',
+					title: 'Demo reference: link purpose',
+					url: 'https://example.org/demo/links'
+				}
+			]
+		},
+		{
+			id: 'e2e-practice-summary-0003',
+			moduleId: 'general',
+			type: 'single',
+			stem: 'Good colour contrast benefits only people with low vision.',
+			options: [
+				{
+					id: 'true',
+					text: 'True',
+					shortLabel: 'True',
+					rationale: 'Contrast also helps sighted users in bright or glare-heavy environments.',
+					isCorrect: false
+				},
+				{
+					id: 'false',
+					text: 'False',
+					shortLabel: 'False',
+					rationale: 'Correct: contrast helps many people in many situations.',
+					isCorrect: true
+				}
+			],
+			explanation:
+				'Contrast benefits people with low vision and sighted users in poor lighting, glare, or on low-quality screens.',
+			references: [
+				{
+					kind: 'web',
+					title: 'Demo reference: contrast benefits',
+					url: 'https://example.org/demo/contrast'
+				}
+			]
+		}
+	],
+	// One checked answer is correct, one is wrong, and the third is skipped.
+	answers: {
+		'e2e-practice-summary-0001': 'false',
+		'e2e-practice-summary-0002': 'false'
+	}
+};
+
+type Seed = 'practice-summary';
+
+/** Installs the fixture before the summary page reads sessionStorage on mount. */
+async function seedPracticeSummary(page: Page) {
+	await page.addInitScript((session) => {
+		window.sessionStorage.setItem('mocks:practice:v1:cpacc-demo', JSON.stringify(session));
+	}, PRACTICE_SUMMARY_SESSION);
+}
 
 interface ScanTarget {
 	name: string;
@@ -80,6 +199,30 @@ const TARGETS: ScanTarget[] = [
 	{ name: 'site map', path: '/site-map' },
 	// Covers the session chrome (`#theme/SessionHeader.svelte`) on the lobby.
 	{ name: 'exam lobby', path: '/portal/cpacc-demo/start' },
+	// The practice player loads its session from the demo practice bank, then
+	// reveals the checked-answer feedback.
+	{
+		name: 'practice question',
+		path: '/portal/cpacc-demo/practice',
+		ready: '#question-heading',
+		prepare: async (page) => {
+			await page.locator('input[name="answer"]').first().check({ force: true });
+			await page.getByRole('button', { name: 'Check answer' }).click();
+			await page.locator('#practice-feedback').waitFor({ state: 'visible' });
+		}
+	},
+	// The summary needs a stored session, and the first review panel is opened
+	// so its explanation, options, and sources are scanned too.
+	{
+		name: 'practice summary',
+		path: '/portal/cpacc-demo/practice/summary',
+		ready: '#summary-heading',
+		seed: 'practice-summary',
+		prepare: async (page) => {
+			await page.locator('details summary').first().click();
+			await page.locator('details[open]').first().waitFor({ state: 'visible' });
+		}
+	},
 	// The authoring tool uses the same bar without sticky positioning.
 	{ name: 'authoring tool', path: '/author' }
 ];
@@ -121,6 +264,10 @@ for (const viewport of VIEWPORTS) {
 
 		test(label, async ({ page }, testInfo) => {
 			await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+			if (target.seed === 'practice-summary') {
+				await seedPracticeSummary(page);
+			}
 
 			await page.goto(target.path);
 
