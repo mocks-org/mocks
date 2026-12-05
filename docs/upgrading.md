@@ -41,6 +41,33 @@ If you kept the shipped palette, change the value in `src/theme/tokens.css`:
 
 That reaches 4.64:1 and improves the focus ring, which is drawn in the same colour. If you already restyled the accent, run `pnpm theme:check` and adjust until the pair passes (the failure message prints the ratio it measured).
 
+### 2026-12-04 -- content pages can describe themselves to search engines
+
+`ContentLayout.svelte` now forwards four optional frontmatter fields to `Seo.svelte`, and `Seo.svelte` passes them on to `#theme/Schema.svelte`:
+
+| Frontmatter   | Reaches `Schema.svelte` as      | Use                                                                  |
+| ------------- | ------------------------------- | -------------------------------------------------------------------- |
+| `description` | `description`                   | Meta description. Falls back to `subtitle`, then `site.description`. |
+| `schemaType`  | `schemaType`                    | `Article`, `TechArticle`, `Report`, `AboutPage`, `CollectionPage`, … |
+| `date`        | `datePublished`, `dateModified` | ISO date, also the "Last updated" line.                              |
+| `breadcrumbs` | `breadcrumbs`                   | `[{ name, path }]` between Home and the page.                        |
+
+A content type also switches `og:type` to `article`, adds the `article:published_time` and `article:modified_time` meta tags, and gives the page its own node beside the `WebPage`, with `author` and `publisher` references. `ContentLayout` adds Home and the page title to the crumb list itself, so a page only lists its parents:
+
+```yaml
+---
+title: How to prepare for the CPACC exam
+description: A practical CPACC study plan covering the three domains.
+date: 2026-12-04
+schemaType: Article
+breadcrumbs:
+  - name: CPACC
+    path: /portal/cpacc
+---
+```
+
+The type unions live in `src/lib/seo/types.ts` (`SchemaType`, `PageSchemaType`, `ContentSchemaType`, `Breadcrumb`). Add the file when you upgrade. A fork's `Schema.svelte` can import from it or keep its own props, as long as it accepts the new ones.
+
 ### 2026-11-24 -- SEO schema seams
 
 `Seo.svelte` now renders an optional `<Schema />` from `#theme/Schema.svelte`, and `src/routes/(site)/+layout.svelte` renders an optional `<SiteScript />` from `#theme/SiteScript.svelte`. Both files ship empty by design (upstream never edits them).

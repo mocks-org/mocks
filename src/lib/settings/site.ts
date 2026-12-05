@@ -9,6 +9,20 @@ export type SiteNavLink = {
 	label: string;
 };
 
+/**
+ * An exam dropdown in the header. The menu is built from the exam lobby, its
+ * practice mode and every guide whose `exam` matches the slug, so adding a
+ * guide to `guides.ts` adds it to the menu wihtout touching this file
+ */
+export type SiteHeaderExam = {
+	/** Exam slug, for example `cpacc`. */
+	slug: string;
+	/** Trigger text, for example `CPACC`. */
+	label: string;
+	/** Show the Practice link. Set false when the exam has no practice bank. */
+	practice?: boolean;
+};
+
 /** A link that leaves the site. */
 export type SiteExternalLink = {
 	label: string;
@@ -47,6 +61,13 @@ export const site = {
 	 */
 	url: 'https://mocks.oxypteros.com',
 
+	/**
+	 * Date of the last content change, emitted as `<lastmod>` in `sitemap.xml`.
+	 * Update it when you edit the site copy or install a new content pack.
+	 * Use an ISO date (`YYYY-MM-DD`); a date that is always "now" is ignored.
+	 */
+	contentUpdatedAt: '2026-12-04',
+
 	/** Document language, for example `en`. */
 	locale: 'en',
 
@@ -74,6 +95,14 @@ export const site = {
 		{ id: '/(site)/about', label: 'About' },
 		{ id: '/(site)/site-map', label: 'Site map' }
 	] as const satisfies readonly SiteNavLink[],
+
+	/**
+	 * Exam dropdowns in the header.
+	 * Upstream ships none, because the demo pack is not a real exam. A fork
+	 * lists the exams it installs, for example:
+	 * `[{ slug: 'cpacc', label: 'CPACC' }]`
+	 */
+	headerExams: [] as const satisfies readonly SiteHeaderExam[],
 
 	footerLinks: [
 		{ id: '/(site)/accessibility', label: 'Accessibility' },

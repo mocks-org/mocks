@@ -8,27 +8,28 @@ This page covers the edit surface and the rebranding steps. For Cloudflare setup
 
 A fork owner should only need these files:
 
-| Path                             | Purpose                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `src/theme/tokens.css`           | palette values and font stacks, measured for contrast by `theme:check`    |
-| `src/theme/Header.svelte`        | header arrangement and styling                                            |
-| `src/theme/Footer.svelte`        | footer arrangement and styling                                            |
-| `src/theme/Home.svelte`          | homepage arrangement and styling                                          |
-| `src/theme/SessionHeader.svelte` | exam lobby, attempt, practice, summary, results and authoring bar         |
-| `src/theme/Schema.svelte`        | structured data (JSON-LD), empty by default                               |
-| `src/theme/SiteScript.svelte`    | client-side site enhancements, empty by default                           |
-| `src/lib/settings/site.ts`       | name, logo, metadata, nav, footer, homepage copy, licences, featured exam |
-| `src/routes/(site)/*.svx`        | about and accessibility prose                                             |
-| `content/packs.json`             | which packs are installed, pinned by SHA                                  |
-| `wrangler.jsonc`                 | worker name and D1 database name/id (not committed)                       |
+| Path                             | Purpose                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/theme/tokens.css`           | palette values and font stacks, measured for contrast by `theme:check`                       |
+| `src/theme/Header.svelte`        | header arrangement and styling                                                               |
+| `src/theme/Footer.svelte`        | footer arrangement and styling                                                               |
+| `src/theme/Home.svelte`          | homepage arrangement and styling                                                             |
+| `src/theme/SessionHeader.svelte` | exam lobby, attempt, practice, summary, results and authoring bar                            |
+| `src/theme/Schema.svelte`        | structured data (JSON-LD), empty by default                                                  |
+| `src/theme/SiteScript.svelte`    | client-side site enhancements, empty by default                                              |
+| `src/lib/settings/site.ts`       | name, logo, metadata, nav, header exam menus, footer, homepage copy, licences, featured exam |
+| `src/lib/settings/guides.ts`     | study guides listed in the header menu, sitemap and site map (empty upstream)                |
+| `src/routes/(site)/*.svx`        | about and accessibility prose                                                                |
+| `content/packs.json`             | which packs are installed, pinned by SHA                                                     |
+| `wrangler.jsonc`                 | worker name and D1 database name/id (not committed)                                          |
 
-Everything under `src/lib/` except `src/lib/settings/site.ts` is app code. If you need to edit it for a routine rebrand, that is a bug in the upstream app, not a missing instruction.
+Everything under `src/lib/` except `src/lib/settings/` is app code. If you need to edit it for a routine rebrand, that is a bug in the upstream app, not a missing instruction.
 
 ## Skin vs core
 
 `src/theme/` is the skin and belongs to you. `src/lib/` is app code and belongs to upstream (that is where fixes land).
 
-The split is enforced, not aspirational. `pnpm theme:check` (part of `pnpm check`) fails when a theme file contains `aria-*` (except `aria-labelledby`, which can only point at an id in the same file), `role=`, `tabindex=`, or a landmark element (`nav`, `main`, `header`, `footer`). Those live in `#lib` components (`NavLinks.svelte`, `SkipLink.svelte`, `FooterLicences.svelte`, and so on), which the theme composes and styles through a `class` prop.
+The split is enforced, not aspirational. `pnpm theme:check` (part of `pnpm check`) fails when a theme file contains `aria-*` (except `aria-labelledby`, which can only point at an id in the same file), `role=`, `tabindex=`, or a landmark element (`nav`, `main`, `header`, `footer`). Those live in `#lib` components (`HeaderNav.svelte`, `NavLinks.svelte`, `SkipLink.svelte`, `FooterLicences.svelte`, and so on), which the theme composes and styles through a `class` prop.
 
 The same command measures the palette. It resolves the `--color-*` utilities in `src/routes/layout.css` through the values in `tokens.css` and checks the text and focus-indicator pairs the components compose against WCAG 2.2 AA. A colour that is too light to carry text fails the build, and the message prints the ratio it reached.
 
@@ -36,7 +37,7 @@ That matters for updates. A fix in `src/lib` merges into your fork with no confl
 
 Practical consequences:
 
-- Links, social profiles, nav items, homepage copy (a `site.ts` edit). No markup change, no merge conflict, no matter how many entries.
+- Links, social profiles, nav items, header exam menus (`site.headerExams`), study guides (`guides.ts`), homepage copy (a `site.ts` edit). No markup change, no merge conflict, no matter how many entries.
 - Restyling, reordering or dropping a block, a `src/theme/` edit.
 - The exam-session bar is one component (`src/theme/SessionHeader.svelte`) shared by the lobby, the timed attempt, practice, the summary, results and the authoring tool, so a change there applies to all six at once.
 - Custom markup that carries meaning (a new landmark, a dialog, a form control) belongs in `src/lib/`, or open a PR upstream, so it can be fixed for everyone.
@@ -64,6 +65,7 @@ For anything visual (spacing, type scale, arrangement, palette) edit `src/theme/
 | `tagline`             | Fallback page-title phrase                                         |
 | `description`         | `<meta name="description">` and Open Graph description             |
 | `url`                 | Canonical, Open Graph, sitemap, and robots URLs                    |
+| `contentUpdatedAt`    | `<lastmod>` date in the sitemap                                    |
 | `locale`              | `<html lang>`                                                      |
 | `featuredExam`        | Exam shown on the homepage, falls back to the first published exam |
 | `pronunciations`      | Spoken forms for acronyms read as words, e.g. `{ LEED: 'leed' }`   |
@@ -80,7 +82,7 @@ For anything visual (spacing, type scale, arrangement, palette) edit `src/theme/
 
 - `site.url` must not have a trailing slash, and it should match the origin users actually visit, otherwise canonical links point at the wrong host.
 - Exam titles are spelled out for screen readers (`CPACC` → “C P A C C”) by the `ExamTitle` component, so an initialism is not read as a word. If the featured exam is an acronym, put its expansion in `home.heroSubtitle` once. If an acronym is normally said as a word (LEED, SHRM), add its spoken form to `pronunciations`.
-- `/sitemap.xml` is generated per request from `site.url`, the header and footer links in `site.ts`, and every published exam in D1. Install a pack, seed the database, and its `/portal/<exam>` and `/portal/<exam>/start` pages appear in the sitemap with no file to edit.
+- `/sitemap.xml` is generated per request from `site.url`, the header and footer links in `site.ts`, and every published exam in D1. Install a pack, seed the database, and its `/portal/<exam>` page appears in the sitemap with no file to edit. The `<lastmod>` value comes from `site.contentUpdatedAt` (update it only when the site content changes).
 - `/site-map` is the HTML counterpart: it lists the header and footer links from `site.ts` and every published exam, so it needs no edit when you install a pack. It is what gives each page a second way to be found (WCAG 2.2 SC 2.4.5). A fork that merges this page in must add `{ id: '/(site)/site-map', label: 'Site map' }` to `headerLinks` and `footerLinks` in its own `site.ts`, because that file is fork-owned.
 - `/robots.txt` is generated too and points crawlers at the sitemap, so both follow `site.url` in a fork.
 

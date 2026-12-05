@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { resolve } from '$app/paths';
 import type { RouteId } from '$app/types';
 import { buildSitemap } from '#lib/seo/sitemap';
+import { guides } from '#lib/settings/guides';
 import { site } from '#lib/settings/site';
 import { getBankRepository } from '#lib/server/repositories';
 import type { RequestHandler } from './$types';
@@ -15,8 +16,10 @@ const hrefFor = (id: RouteId) => resolve(id as '/(site)');
 
 /**
  * Generated per request because the exam list lives in D1, not in `content/`.
- * Installing a pack and seeding the database adds its exam to the sitemap
+ * Installing a pack and seeding the database adds its exam page to the sitemap
  * without a code or file change.
+ * The start page is intentionally absent, since it is a session entry point,
+ * not a standalone result.
  */
 export const GET: RequestHandler = async ({ platform }) => {
 	const repository = getBankRepository(platform?.env.DB ?? env.DB);
@@ -26,13 +29,12 @@ export const GET: RequestHandler = async ({ platform }) => {
 		resolve('/(site)'),
 		...site.headerLinks.map(({ id }) => hrefFor(id)),
 		...site.footerLinks.map(({ id }) => hrefFor(id)),
-		...exams.flatMap(({ slug }) => [
-			resolve('/portal/[exam]', { exam: slug }),
-			resolve('/portal/[exam]/start', { exam: slug })
-		])
+		...guides.map(({ routeId }) => hrefFor(routeId)),
+		// The timed attempt is `noindex`, so only the exam lobby is listed.
+		...exams.map(({ slug }) => resolve('/portal/[exam]', { exam: slug }))
 	];
 
-	return new Response(buildSitemap(paths, site.url), {
+	return new Response(buildSitemap(paths, site.url, site.contentUpdatedAt), {
 		headers: {
 			'content-type': 'application/xml; charset=utf-8',
 			'cache-control': 'public, max-age=3600'

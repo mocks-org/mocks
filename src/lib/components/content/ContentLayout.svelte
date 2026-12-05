@@ -1,15 +1,31 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { page } from '$app/state';
 	import Seo from '#lib/components/seo/Seo.svelte';
+	import type { Breadcrumb, SchemaType } from '#lib/seo/types';
 
 	type ContentLayoutProps = {
 		title?: string;
 		subtitle?: string;
+		/** Meta description. Falls back to `subtitle`, then to the site default. */
+		description?: string;
 		date?: string;
+		/** Schema.org type for this page, for example `Article`. */
+		schemaType?: SchemaType;
+		/** Crumbs between Home and this page, in order. */
+		breadcrumbs?: Breadcrumb[];
 		children?: Snippet;
 	};
 
-	let { title = '', subtitle, date, children }: ContentLayoutProps = $props();
+	let {
+		title = '',
+		subtitle,
+		description,
+		date,
+		schemaType,
+		breadcrumbs,
+		children
+	}: ContentLayoutProps = $props();
 
 	const displayDate = $derived.by(() => {
 		if (!date) return null;
@@ -22,13 +38,34 @@
 
 		return `${y}.${m}.${d}`;
 	});
+
+	/**
+	 * Home > any intermediate crumbs > this page. A content file only supplies
+	 * the parents it needs. The page title is always the last crumb.
+	 */
+	const crumbs = $derived(
+		title
+			? [
+					{ name: 'Home', path: '/' },
+					...(breadcrumbs ?? []),
+					{ name: title, path: page.url.pathname }
+				]
+			: []
+	);
 </script>
 
-<Seo title={title || undefined} />
+<Seo
+	title={title || undefined}
+	description={description ?? subtitle}
+	{schemaType}
+	datePublished={date}
+	dateModified={date}
+	breadcrumbs={crumbs}
+/>
 
-<article class="mt-12 pb-24">
+<article class="mx-auto w-full max-w-prose px-24">
 	{#if title}
-		<h1 class="max-w-3xl text-5xl leading-tight font-bold tracking-tight text-balance sm:text-6xl">
+		<h1 class="text-5xl leading-tight font-bold tracking-tight text-pretty sm:text-6xl">
 			{title}
 		</h1>
 	{/if}
@@ -38,7 +75,7 @@
 		</p>
 	{/if}
 	<div
-		class="prose mt-12 max-w-3xl prose-mocks prose-h2:mt-12 prose-h2:mb-3 prose-a:underline prose-a:underline-offset-2 prose-a:hover:decoration-2 prose-a:hover:underline-offset-4 prose-strong:font-semibold"
+		class="prose mt-12 prose-mocks prose-h2:mt-12 prose-h2:mb-3 prose-a:underline prose-a:underline-offset-2 prose-a:hover:decoration-2 prose-a:hover:underline-offset-4 prose-strong:font-semibold"
 	>
 		{@render children?.()}
 	</div>

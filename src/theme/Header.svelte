@@ -1,8 +1,7 @@
 <script lang="ts">
 	import SkipLink from '#lib/components/layout/site/SkipLink.svelte';
 	import HeaderBrand from '#lib/components/layout/site/HeaderBrand.svelte';
-	import NavLinks from '#lib/components/layout/site/NavLinks.svelte';
-	import { site } from '#lib/settings/site';
+	import HeaderNav from '#lib/components/layout/site/HeaderNav.svelte';
 </script>
 
 <!--
@@ -17,5 +16,5 @@
 	class="mx-auto flex min-h-11 w-full max-w-8xl flex-wrap items-center justify-between gap-4 px-3 py-1 sm:px-6"
 >
 	<HeaderBrand />
-	<NavLinks links={site.headerLinks} kind="header" class="shrink-0" />
+	<HeaderNav class="ml-auto shrink-0" />
 </div>
