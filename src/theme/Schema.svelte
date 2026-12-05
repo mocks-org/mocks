@@ -1,6 +1,6 @@
 <script lang="ts">
 	/* eslint-disable @typescript-eslint/no-unused-vars -- the props are the fork's typed contract, this default renders nothing */
-	import type { Breadcrumb, SchemaType } from '#lib/components/seo/types';
+	import type { Breadcrumb, SchemaType } from '#lib/seo/types';
 	/**
 	 * Fork seam: structured data (JSON-LD).
 	 *

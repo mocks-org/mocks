@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import Seo from '#lib/components/seo/Seo.svelte';
-	import type { Breadcrumb, SchemaType } from '#lib/components/seo/types';
+	import type { Breadcrumb, SchemaType } from '#lib/seo/types';
 
 	type ContentLayoutProps = {
 		title?: string;

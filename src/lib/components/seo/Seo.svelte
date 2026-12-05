@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { site } from '#lib/settings/site';
-	import type { Breadcrumb, SchemaType } from '#lib/components/seo/types';
+	import type { Breadcrumb, SchemaType } from '#lib/seo/types';
 	import Schema from '#theme/Schema.svelte';
 
 	const CONTENT_TYPES = new Set<SchemaType>(['Report', 'TechArticle', 'Article']);
