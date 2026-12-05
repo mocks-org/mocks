@@ -20,7 +20,11 @@
 		<Header />
 	</header>
 
-	<main id="main-content" tabindex="-1" class="mx-auto w-full max-w-6xl flex-1 px-3 sm:px-6">
+	<main
+		id="main-content"
+		tabindex="-1"
+		class="oxy-focus mx-auto w-full max-w-6xl flex-1 scroll-m-2 rounded px-3 sm:px-6"
+	>
 		{@render children()}
 	</main>
 	<footer class="w-full">

@@ -24,7 +24,7 @@
 	{#if skipLink}<SkipLink />{/if}
 	<div
 		class={cn(
-			'mx-auto flex min-h-11 w-full max-w-8xl flex-wrap items-center justify-between gap-2 px-2 py-1 sm:px-4',
+			'mx-auto flex min-h-11 w-full max-w-8xl flex-wrap items-center justify-between gap-2 p-2 sm:px-4',
 			innerClass
 		)}
 	>

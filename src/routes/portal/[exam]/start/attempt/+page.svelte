@@ -270,7 +270,7 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto flex w-full max-w-8xl flex-1 items-center justify-center px-4 py-8 pb-28 sm:px-6 lg:pt-12"
+		class="oxy-focus mx-auto mt-2 mb-15.5 flex w-full max-w-8xl flex-1 items-center justify-center rounded px-4 py-8 pb-28 sm:px-6 lg:pt-12"
 	>
 		{#if loading}
 			<p role="status" class="text-medium self-center text-on-surface">

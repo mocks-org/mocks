@@ -126,7 +126,7 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto flex w-full max-w-8xl flex-1 flex-col px-4 pt-10 pb-24 sm:px-6 lg:pt-16"
+		class="oxy-focus mx-auto mt-2 mb-15.5 flex w-full max-w-8xl flex-1 flex-col rounded px-4 pt-10 pb-24 sm:px-6 lg:pt-16"
 	>
 		{#if countingDown}
 			<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">

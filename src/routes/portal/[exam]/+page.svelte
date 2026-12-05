@@ -66,7 +66,7 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto w-full max-w-6xl flex-1 px-3 py-10 sm:px-6 sm:py-14"
+		class="oxy-focus mx-auto w-full max-w-6xl flex-1 scroll-m-2 rounded px-3 py-10 sm:px-6 sm:py-14"
 	>
 		<div class="pb-8">
 			<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
