@@ -8,27 +8,28 @@ This page covers the edit surface and the rebranding steps. For Cloudflare setup
 
 A fork owner should only need these files:
 
-| Path                             | Purpose                                                                   |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `src/theme/tokens.css`           | palette values and font stacks, measured for contrast by `theme:check`    |
-| `src/theme/Header.svelte`        | header arrangement and styling                                            |
-| `src/theme/Footer.svelte`        | footer arrangement and styling                                            |
-| `src/theme/Home.svelte`          | homepage arrangement and styling                                          |
-| `src/theme/SessionHeader.svelte` | exam lobby, attempt, practice, summary, results and authoring bar         |
-| `src/theme/Schema.svelte`        | structured data (JSON-LD), empty by default                               |
-| `src/theme/SiteScript.svelte`    | client-side site enhancements, empty by default                           |
-| `src/lib/settings/site.ts`       | name, logo, metadata, nav, footer, homepage copy, licences, featured exam |
-| `src/routes/(site)/*.svx`        | about and accessibility prose                                             |
-| `content/packs.json`             | which packs are installed, pinned by SHA                                  |
-| `wrangler.jsonc`                 | worker name and D1 database name/id (not committed)                       |
+| Path                             | Purpose                                                                                      |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/theme/tokens.css`           | palette values and font stacks, measured for contrast by `theme:check`                       |
+| `src/theme/Header.svelte`        | header arrangement and styling                                                               |
+| `src/theme/Footer.svelte`        | footer arrangement and styling                                                               |
+| `src/theme/Home.svelte`          | homepage arrangement and styling                                                             |
+| `src/theme/SessionHeader.svelte` | exam lobby, attempt, practice, summary, results and authoring bar                            |
+| `src/theme/Schema.svelte`        | structured data (JSON-LD), empty by default                                                  |
+| `src/theme/SiteScript.svelte`    | client-side site enhancements, empty by default                                              |
+| `src/lib/settings/site.ts`       | name, logo, metadata, nav, header exam menus, footer, homepage copy, licences, featured exam |
+| `src/lib/settings/guides.ts`     | study guides listed in the header menu, sitemap and site map (empty upstream)                |
+| `src/routes/(site)/*.svx`        | about and accessibility prose                                                                |
+| `content/packs.json`             | which packs are installed, pinned by SHA                                                     |
+| `wrangler.jsonc`                 | worker name and D1 database name/id (not committed)                                          |
 
-Everything under `src/lib/` except `src/lib/settings/site.ts` is app code. If you need to edit it for a routine rebrand, that is a bug in the upstream app, not a missing instruction.
+Everything under `src/lib/` except `src/lib/settings/` is app code. If you need to edit it for a routine rebrand, that is a bug in the upstream app, not a missing instruction.
 
 ## Skin vs core
 
 `src/theme/` is the skin and belongs to you. `src/lib/` is app code and belongs to upstream (that is where fixes land).
 
-The split is enforced, not aspirational. `pnpm theme:check` (part of `pnpm check`) fails when a theme file contains `aria-*` (except `aria-labelledby`, which can only point at an id in the same file), `role=`, `tabindex=`, or a landmark element (`nav`, `main`, `header`, `footer`). Those live in `#lib` components (`NavLinks.svelte`, `SkipLink.svelte`, `FooterLicences.svelte`, and so on), which the theme composes and styles through a `class` prop.
+The split is enforced, not aspirational. `pnpm theme:check` (part of `pnpm check`) fails when a theme file contains `aria-*` (except `aria-labelledby`, which can only point at an id in the same file), `role=`, `tabindex=`, or a landmark element (`nav`, `main`, `header`, `footer`). Those live in `#lib` components (`HeaderNav.svelte`, `NavLinks.svelte`, `SkipLink.svelte`, `FooterLicences.svelte`, and so on), which the theme composes and styles through a `class` prop.
 
 The same command measures the palette. It resolves the `--color-*` utilities in `src/routes/layout.css` through the values in `tokens.css` and checks the text and focus-indicator pairs the components compose against WCAG 2.2 AA. A colour that is too light to carry text fails the build, and the message prints the ratio it reached.
 
@@ -36,7 +37,7 @@ That matters for updates. A fix in `src/lib` merges into your fork with no confl
 
 Practical consequences:
 
-- Links, social profiles, nav items, homepage copy (a `site.ts` edit). No markup change, no merge conflict, no matter how many entries.
+- Links, social profiles, nav items, header exam menus (`site.headerExams`), study guides (`guides.ts`), homepage copy (a `site.ts` edit). No markup change, no merge conflict, no matter how many entries.
 - Restyling, reordering or dropping a block, a `src/theme/` edit.
 - The exam-session bar is one component (`src/theme/SessionHeader.svelte`) shared by the lobby, the timed attempt, practice, the summary, results and the authoring tool, so a change there applies to all six at once.
 - Custom markup that carries meaning (a new landmark, a dialog, a form control) belongs in `src/lib/`, or open a PR upstream, so it can be fixed for everyone.

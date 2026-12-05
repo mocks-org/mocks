@@ -66,7 +66,7 @@ breadcrumbs:
 ---
 ```
 
-The type unions live in `src/lib/components/seo/types.ts` (`SchemaType`, `PageSchemaType`, `ContentSchemaType`, `Breadcrumb`). Add the file when you upgrade. A fork's `Schema.svelte` can import from it or keep its own props, as long as it accepts the new ones.
+The type unions live in `src/lib/seo/types.ts` (`SchemaType`, `PageSchemaType`, `ContentSchemaType`, `Breadcrumb`). Add the file when you upgrade. A fork's `Schema.svelte` can import from it or keep its own props, as long as it accepts the new ones.
 
 ### 2026-11-24 -- SEO schema seams
 
