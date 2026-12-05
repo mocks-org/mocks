@@ -40,7 +40,7 @@
 		size="navLink"
 		href={hrefFor(item.id)}
 		aria-current={isCurrent ? 'page' : undefined}
-		class="px-0 aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4"
+		class="px-px aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4"
 	>
 		{item.label}
 	</Button>

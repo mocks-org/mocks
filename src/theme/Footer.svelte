@@ -26,9 +26,9 @@
 		</p>
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<FooterLicences class="text-[12px]" />
-			<FooterSocialNav class="flex justify-end" />
+			<FooterSocialNav class="flex justify-end text-[12px]" />
 		</div>
 	</div>
 </div>
 
-<FooterCredit class="px-2 pb-2 sm:px-4" />
+<FooterCredit class="pr-2 pb-2" />

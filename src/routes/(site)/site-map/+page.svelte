@@ -28,26 +28,26 @@
 </script>
 
 <Seo
-	title="Site map"
-	description="Every page on {site.name}: the mock exams, practice, and the pages about the project."
+	title="Site Map: Every Page in One List"
+	description="Every page on {site.name}: the mock exams and practice mode, the accessibility statement, the policies and the project pages, in one list."
 />
 
-<article class="mt-12 pb-24">
+<article class="mx-auto w-full max-w-5xl py-24">
 	<h1 class="max-w-3xl text-5xl leading-tight font-bold tracking-tight text-balance sm:text-6xl">
 		Site map
 	</h1>
-	<p class="mt-4 max-w-xl text-lg leading-relaxed font-medium text-pretty text-on-surface-muted">
+	<p class="mt-4 max-w-2xl text-lg leading-relaxed font-medium text-pretty text-on-surface-muted">
 		Every page on {site.name}, in one place. Use it when the navigation bar is not the easiest way
 		to find what you need.
 	</p>
 
-	<div class="mt-12 grid max-w-3xl gap-12 sm:grid-cols-2">
+	<div class="mt-12 grid max-w-5xl gap-12 sm:grid-cols-2">
 		<section aria-labelledby="site-map-practice">
 			<h2
 				id="site-map-practice"
 				class="font-mono text-xs font-bold tracking-wider text-on-surface-muted uppercase"
 			>
-				Practice
+				Mock Exams
 			</h2>
 			<ul class="mt-4 space-y-3">
 				<li>
@@ -99,7 +99,7 @@
 				id="site-map-about"
 				class="font-mono text-xs font-bold tracking-wider text-on-surface-muted uppercase"
 			>
-				About this site
+				About {site.name}
 			</h2>
 			<ul class="mt-4 space-y-3">
 				{#each siteLinks as link (link.id)}
