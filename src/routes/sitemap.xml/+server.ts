@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { resolve } from '$app/paths';
 import type { RouteId } from '$app/types';
 import { buildSitemap } from '#lib/seo/sitemap';
+import { guides } from '#lib/settings/guides';
 import { site } from '#lib/settings/site';
 import { getBankRepository } from '#lib/server/repositories';
 import type { RequestHandler } from './$types';
@@ -28,6 +29,8 @@ export const GET: RequestHandler = async ({ platform }) => {
 		resolve('/(site)'),
 		...site.headerLinks.map(({ id }) => hrefFor(id)),
 		...site.footerLinks.map(({ id }) => hrefFor(id)),
+		...guides.map(({ routeId }) => hrefFor(routeId)),
+		// The timed attempt is `noindex`, so only the exam lobby is listed.
 		...exams.map(({ slug }) => resolve('/portal/[exam]', { exam: slug }))
 	];
 
