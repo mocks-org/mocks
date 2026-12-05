@@ -1,6 +1,5 @@
 /**
  * Schema.org types shared by `Seo.svelte` and the `Schema.svelte` fork seam.
- *
  * Keeping the union in one module means a page can pass `schemaType` without
  * the core and the theme drifting apart.
  */
