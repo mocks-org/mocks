@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
+	import { guides } from '#lib/settings/guides';
 	import { site } from '#lib/settings/site';
 
 	let { data }: PageProps = $props();
@@ -67,6 +68,31 @@
 				{/each}
 			</ul>
 		</section>
+
+		{#if guides.length > 0}
+			<section aria-labelledby="site-map-guides">
+				<h2
+					id="site-map-guides"
+					class="font-mono text-xs font-bold tracking-wider text-on-surface-muted uppercase"
+				>
+					Study guides
+				</h2>
+				<ul class="mt-4 space-y-3">
+					{#each guides as guide (guide.routeId)}
+						<li>
+							<a
+								class={linkClass}
+								href={resolve(guide.routeId as '/(site)')}
+								aria-current={page.route.id === guide.routeId ? 'page' : undefined}
+							>
+								{guide.title}
+							</a>
+							<span class="block text-sm text-on-surface-muted">{guide.description}</span>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<section aria-labelledby="site-map-about">
 			<h2
