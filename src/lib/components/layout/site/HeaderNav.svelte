@@ -13,7 +13,7 @@
 
 	let { class: className }: Props = $props();
 
-	type ExamPath = '' | '/practice' | '/start';
+	type ExamPath = '' | '/practice';
 
 	type NavItem = {
 		label: string;
@@ -44,8 +44,6 @@
 				return resolve('/portal/[exam]', { exam: exam.slug });
 			case '/practice':
 				return resolve('/portal/[exam]/practice', { exam: exam.slug });
-			case '/start':
-				return resolve('/portal/[exam]/start', { exam: exam.slug });
 		}
 	}
 
