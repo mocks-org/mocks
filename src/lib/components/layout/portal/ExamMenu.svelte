@@ -4,7 +4,8 @@
 	import Button from '#lib/components/ui/Buttons.svelte';
 	import { FullscreenState } from '#lib/utils/fullscreen.svelte';
 	import type { ExamTimerSession } from '#lib/utils/exam-timer-session.svelte';
-
+	//Icons
+	import IconChevronDown from '~icons/oxy/chevron-down';
 	interface Props {
 		session: ExamTimerSession;
 		onSubmit: () => void;
@@ -25,10 +26,19 @@
 </script>
 
 <DropdownMenu.Root>
-	<DropdownMenu.Trigger>
+	<DropdownMenu.Trigger class="group">
 		{#snippet child({ props })}
-			<Button {...props} type="button" variant="ghost" aria-label="Menu with exam options">
-				Menu
+			<Button
+				{...props}
+				type="button"
+				variant="ghost"
+				size="sm"
+				aria-label="Menu with exam options"
+			>
+				Menu <IconChevronDown
+					class="transition-transform duration-300 group-data-[state=open]:rotate-180"
+					aria-hidden="true"
+				/>
 			</Button>
 		{/snippet}
 	</DropdownMenu.Trigger>
@@ -40,8 +50,8 @@
 		<div role="region" aria-label="Exam options">
 			<DropdownMenu.Content
 				align="end"
-				sideOffset={6}
-				class="oxy-focus z-50 min-w-46 rounded-lg border border-on-surface-muted bg-surface-accent p-1 text-sm shadow-md"
+				sideOffset={3}
+				class="oxy-focus z-50 min-w-46 rounded border-2 border-on-surface-muted bg-surface-accent p-1 text-sm shadow-md"
 			>
 				<DropdownMenu.Group>
 					<DropdownMenu.GroupHeading
