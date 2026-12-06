@@ -20,7 +20,7 @@
 	let exitDialogOpen = $state(false);
 
 	const examHref = $derived(resolve('/portal/[exam]', { exam: exam.slug }));
-	const startHref = $derived(resolve('/portal/[exam]/start', { exam: exam.slug }));
+	const attemptHref = $derived(resolve('/portal/[exam]/attempt', { exam: exam.slug }));
 
 	/**
 	 * The attempt is what the results were scored from, so leaving the page
@@ -54,12 +54,12 @@
 	}
 
 	/**
-	 * The lobby drops the attempt and timer itself, but clearing here keeps the
-	 * results page from being reachable by Back with a half-cleared session.
+	 * Start clears the finished attempt before navigating, so the attempt page
+	 * begin a fresh session with its opening countdown.
 	 */
 	function examAgain() {
 		clearSession();
-		void navigateAway(startHref);
+		void navigateAway(attemptHref);
 	}
 </script>
 
