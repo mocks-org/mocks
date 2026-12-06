@@ -1,13 +1,19 @@
 import { getContext, setContext } from 'svelte';
 
 /**
- * Navigation state shared by the attempt page and the footer that the start
+ * Navigation state shared by the attempt page and the footer that the attempt
  * layout renders.
  * The page owns the attempt, the footer only asks it to move.
  */
 export class AttemptNav {
 	currentIndex = $state(0);
 	total = $state(0);
+
+	/**
+	 * Set by the attempt page while the opening countdown runs. The layout hides
+	 * the session footer until the questions are ready.
+	 */
+	countingDown = $state(false);
 
 	/** Set by the attempt page. */
 	goTo: (index: number) => void = () => {};

@@ -22,7 +22,7 @@ interface ExamTimerOptions {
 	durationMinutes: number;
 	examSlug: string;
 	/**
-	 * The lobby shows the duration with a paused display. Only a running session
+	 * A paused session shows the duration without counting down. Only a running session
 	 * starts the countdown and listens for the tab regaining focus.
 	 */
 	running?: boolean;
@@ -66,7 +66,7 @@ export class ExamTimerSession {
 		this.#milestones = buildTimerMilestones(this.durationSeconds);
 
 		if (!running) {
-			// The lobby previews the configured duration without counting down.
+			// A paused session previews the configured duration without counting down.
 			this.started = false;
 			this.paused = true;
 			this.remainingSeconds = this.durationSeconds;
@@ -102,7 +102,7 @@ export class ExamTimerSession {
 	}
 
 	/**
-	 * The lobby learns the chosen extension only after mount.
+	 * A paused session learns the chosen extension only after mount.
 	 * No-op once started.
 	 */
 	updateDuration(durationMinutes: number): void {
