@@ -197,8 +197,9 @@ const TARGETS: ScanTarget[] = [
 	{ name: 'about', path: '/about' },
 	{ name: 'accessibility statement', path: '/accessibility' },
 	{ name: 'site map', path: '/site-map' },
-	// Covers the session chrome (`#theme/SessionHeader.svelte`) on the lobby.
-	{ name: 'exam lobby', path: '/portal/cpacc-demo/start' },
+	// The exam page is the entry point to the timed flow. The attempt is not
+	// scanned here because it depends on a live session and opens with a countdown.
+	{ name: 'exam page', path: '/portal/cpacc-demo' },
 	// The practice player loads its session from the demo practice bank, then
 	// reveals the checked-answer feedback.
 	{
