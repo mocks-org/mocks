@@ -9,7 +9,7 @@
 	import ModuleScoreBars from '#lib/components/layout/portal/ModuleScoreBars.svelte';
 	import ResultQuestionList from '#lib/components/layout/portal/ResultQuestionList.svelte';
 	import ResultFooter from '#lib/components/layout/portal/ResultFooter.svelte';
-	import FullscreenButton from '#lib/components/layout/portal/FullscreenButton.svelte';
+	import ResultExitButton from '#lib/components/layout/portal/ResultExitButton.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import { readAttempt } from '#lib/utils/attempt-storage';
 	import { clearAttemptSession } from '#lib/utils/attempt-session';
@@ -34,10 +34,14 @@
 	/**
 	 * Escape backs out one level.
 	 * Closes the question that holds focus, and when nothing is open it moves to
-	 * Back to top in the fixed footer. The review list is long, and both Tab and
-	 * Shift+Tab walk it one question at a time, so a keyboard user deep in the
-	 * list otherwise has no quick way to the top or to the exit. One Tab from
-	 * there reaches Leave exam. Dialogs keep their own Escape handling.
+	 * Back to top in the fixed footer.
+	 *
+	 * The review list is long, and both Tab and Shift+Tab walk it one question
+	 * at a time, so a keyboard user deep in the list otherwise has no quick way
+	 * back to the top.
+	 *
+	 * Leave exam stays in the sticky header.
+	 * Dialogs keep their own Escape handling.
 	 */
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -66,8 +70,7 @@
 
 	/**
 	 * Focus lands on Back to top in the fixed footer.
-	 * It is always on screen and it draws the focus ring. Tab from there reaches
-	 * Leave exam.
+	 * It is always on screen and it draws the focus ring.
 	 */
 	function focusBackToTop() {
 		document.getElementById('results-top')?.focus();
@@ -134,19 +137,19 @@
 		{/snippet}
 
 		{#snippet actions()}
-			<FullscreenButton />
+			<ResultExitButton exam={data.exam} />
 		{/snippet}
 	</SessionHeader>
 
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto w-full max-w-6xl flex-1 px-3 pt-8 pb-24 sm:px-6 sm:pt-12 sm:pb-28"
+		class="oxy-focus mx-auto mt-2 mb-18 w-full max-w-6xl flex-1 scroll-m-18 rounded px-3 pt-8 pb-24 sm:px-6 sm:pt-12 sm:pb-28"
 	>
 		<h1
 			id="results-heading"
 			tabindex="-1"
-			class="oxy-focus mb-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl"
+			class="oxy-focus mb-6 rounded text-2xl font-bold tracking-tight text-balance sm:text-3xl"
 		>
 			Your results
 		</h1>
