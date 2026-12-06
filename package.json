@@ -1,7 +1,7 @@
 {
 	"name": "mocks",
 	"private": true,
-	"version": "0.0.24-beta",
+	"version": "0.0.25-beta",
 	"type": "module",
 	"packageManager": "pnpm@12.26.0",
 	"engines": {
