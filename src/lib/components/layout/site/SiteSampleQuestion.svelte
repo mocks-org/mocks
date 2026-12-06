@@ -8,6 +8,7 @@
 	import Button from '#lib/components/ui/Buttons.svelte';
 	import MarkdownText from '#lib/components/ui/MarkdownText.svelte';
 	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
+	import { clearAttemptSession } from '#lib/utils/attempt-session';
 
 	//Icons
 	import IconTryAgain from '~icons/oxy/rotate-ccw';
@@ -32,7 +33,7 @@
 		class: className
 	}: Props = $props();
 
-	const examHref = $derived(resolve('/portal/[exam]/start', { exam: exam.slug }));
+	const attemptHref = $derived(resolve('/portal/[exam]/attempt', { exam: exam.slug }));
 	const practiceHref = $derived(resolve('/portal/[exam]/practice', { exam: exam.slug }));
 	const sampleEndpoint = $derived(resolve('/portal/[exam]/sample-question', { exam: exam.slug }));
 
@@ -202,7 +203,8 @@
 				<p class="mt-3 text-center text-xs text-on-surface-muted">
 					Or
 					<a
-						href={examHref}
+						href={attemptHref}
+						onclick={() => clearAttemptSession(exam.slug)}
 						class="oxy-focus rounded px-px font-semibold text-on-surface underline underline-offset-2"
 					>
 						try the full exam
@@ -255,13 +257,22 @@
 				</div>
 				<div class="mt-4 flex flex-wrap items-center gap-3 pt-3">
 					{#if isAnswerCorrect}
-						<Button size="sm" href={examHref}>Start the full mock exam</Button>
+						<Button size="sm" href={attemptHref} onclick={() => clearAttemptSession(exam.slug)}>
+							Start the full mock exam
+						</Button>
 					{:else if practiceAvailable}
 						<Button variant="secondary" size="sm" href={practiceHref}>
 							Start a practice session
 						</Button>
 					{:else}
-						<Button variant="secondary" size="sm" href={examHref}>Start the full mock exam</Button>
+						<Button
+							variant="secondary"
+							size="sm"
+							href={attemptHref}
+							onclick={() => clearAttemptSession(exam.slug)}
+						>
+							Start the full mock exam
+						</Button>
 					{/if}
 					<Button
 						variant="ghost"
