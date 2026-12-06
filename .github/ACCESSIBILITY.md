@@ -32,13 +32,13 @@ Question-level rules, as plain language, no option-number references, no colour-
 ## How it is checked
 
 - **PR gate:** `pnpm check` (Svelte check with warnings as errors, plus `theme:check`: theme semantics and palette contrast), `pnpm lint`, `pnpm content:check`, `pnpm bank:validate`, and the axe suite.
-- **Manual, outside the gate:** keyboard-only use of the lobby, attempt, practice, results, and authoring tool, screen-reader passes on the same routes, 200% and 400% zoom, forced-colors mode, reduced motion. A change that touches any of those needs a hand test before it merges, because axe will not catch it.
+- **Manual, outside the gate:** keyboard-only use of the exam page, attempt, practice, results, and authoring tool, screen-reader passes on the same routes, 200% and 400% zoom, forced-colors mode, reduced motion. A change that touches any of those needs a hand test before it merges, because axe will not catch it.
 - **Not automated:** everything axe cannot decide, and anything that needs a person.
 
 ## Known limitations
 
 - **Axe is a subset.** A green run means "no machine-detectable violations". The test file says so itself, and it does not replace manual keyboard, screen-reader, zoom, forced-colors, and reduced-motion checks.
-- **Six routes, not every state.** The scan covers home, about, the accessibility placeholder, the site map, the exam lobby, and the authoring tool. An attempt in progress, the results list, and the practice summary are not scanned.
+- **Six routes, not every state.** The scan covers home, about, the accessibility placeholder, the site map, the exam info page, and the authoring tool. An attempt in progress, the results list, and the practice summary are not scanned.
 - **Demo content only.** The gate seeds the ten-question demo. A real pack's wording and structure are the pack's responsibility.
 - **No scheduled manual audit.** Manual checks happen when a change needs them, not on a fixed cadence, and there is no testing with disabled participants upstream.
 - **A fork can regress anything.** Palette, type scale, copy, and layout live in the fork. `theme:check` measures the palette pairs the upstream components compose, but it cannot see a new pairing a fork invents, and it does not measure type scale or layout.

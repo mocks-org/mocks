@@ -11,6 +11,7 @@
 	import ExamMenu from '#lib/components/layout/portal/ExamMenu.svelte';
 	import QuestionPlayer from '#lib/components/layout/portal/QuestionPlayer.svelte';
 	import ExamReviewDialog from '#lib/components/layout/portal/ExamReviewDialog.svelte';
+	import StartCountdown from '#lib/components/layout/portal/StartCountdown.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import { getAttemptNav } from '#lib/utils/attempt-nav.svelte';
 	import { ExamTimerSession } from '#lib/utils/exam-timer-session.svelte';
@@ -33,7 +34,7 @@
 	const nav = getAttemptNav();
 
 	const questionsEndpoint = $derived(
-		resolve('/portal/[exam]/start/attempt/questions', { exam: data.exam.slug })
+		resolve('/portal/[exam]/attempt/questions', { exam: data.exam.slug })
 	);
 	const resultsHref = $derived(resolve('/portal/[exam]/results', { exam: data.exam.slug }));
 
@@ -133,14 +134,20 @@
 
 			attempt = createAttempt(data.exam.slug, payload.questions, configuredDuration);
 			writeAttempt(attempt);
-			startTimer();
+			// Show the opening countdown before the timer starts, so the three
+			// seconds are not taken out of the exam limit.
+			nav.countingDown = true;
 		} catch {
 			errorMessage = 'The exam questions could not be loaded. Check your connection and try again.';
 		} finally {
 			loading = false;
 		}
+	}
 
-		if (attempt) await focusHeading();
+	function handleCountdownComplete() {
+		nav.countingDown = false;
+		startTimer();
+		void focusHeading();
 	}
 
 	async function focusHeading() {
@@ -243,7 +250,7 @@
 <Seo title="Mock {data.exam.title} exam attempt" index={false} />
 
 <div class="flex min-h-dvh flex-col">
-	{#if attempt}
+	{#if attempt && !nav.countingDown}
 		<SessionHeader brand>
 			{#snippet leading()}
 				<p
@@ -261,7 +268,7 @@
 				{/if}
 			{/snippet}
 		</SessionHeader>
-	{:else}
+	{:else if !attempt && !nav.countingDown}
 		<SessionHeader brand={false} title="Loading questions…" />
 	{/if}
 
@@ -270,9 +277,13 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto flex w-full max-w-8xl flex-1 items-center justify-center px-4 py-8 pb-28 sm:px-6 lg:pt-12"
+		class="oxy-focus mx-auto flex w-full max-w-8xl flex-1 items-center justify-center rounded px-4 sm:px-6 {nav.countingDown
+			? 'py-10'
+			: 'mt-2 mb-15.5 py-8 pb-28 lg:pt-12'}"
 	>
-		{#if loading}
+		{#if nav.countingDown}
+			<StartCountdown onComplete={handleCountdownComplete} />
+		{:else if loading}
 			<p role="status" class="text-medium self-center text-on-surface">
 				<span class="inline-flex items-center gap-2">
 					<IconLoadQuestion class="size-4 text-dark" aria-hidden="true" />Finding your exam

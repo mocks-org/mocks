@@ -13,7 +13,7 @@
 
 	let { class: className }: Props = $props();
 
-	type ExamPath = '' | '/practice' | '/start';
+	type ExamPath = '' | '/practice';
 
 	type NavItem = {
 		label: string;
@@ -44,8 +44,6 @@
 				return resolve('/portal/[exam]', { exam: exam.slug });
 			case '/practice':
 				return resolve('/portal/[exam]/practice', { exam: exam.slug });
-			case '/start':
-				return resolve('/portal/[exam]/start', { exam: exam.slug });
 		}
 	}
 
@@ -92,9 +90,9 @@
 	);
 
 	const triggerClass =
-		'oxy-focus group flex min-h-11 items-center gap-1 rounded text-sm font-semibold text-dark transition-colors hover:underline hover:decoration-2 hover:underline-offset-4';
+		'oxy-focus group flex min-h-11 min-w-11 items-center gap-1 rounded text-sm font-semibold text-dark transition-colors hover:underline hover:decoration-2 hover:underline-offset-4 px-px justify-center';
 	const linkClass =
-		'oxy-focus flex min-h-11 items-center rounded text-sm font-semibold text-dark transition-colors hover:underline hover:decoration-2 hover:underline-offset-4 aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4';
+		'oxy-focus flex min-h-11 min-w-11 items-center rounded text-sm font-semibold text-dark transition-colors hover:underline hover:decoration-2 hover:underline-offset-4 aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 justify-center px-px';
 </script>
 
 <NavigationMenu.Root aria-label={navLabel} class={cn('relative flex', className)}>

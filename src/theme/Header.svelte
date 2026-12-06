@@ -13,7 +13,7 @@
 -->
 <SkipLink />
 <div
-	class="mx-auto flex min-h-11 w-full max-w-8xl flex-wrap items-center justify-between gap-4 px-3 py-1 sm:px-6"
+	class="mx-auto flex min-h-11 w-full max-w-8xl flex-wrap items-center justify-between gap-4 px-3 py-2 sm:px-6"
 >
 	<HeaderBrand />
 	<HeaderNav class="ml-auto shrink-0" />

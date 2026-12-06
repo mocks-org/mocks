@@ -14,7 +14,7 @@ A fork owner should only need these files:
 | `src/theme/Header.svelte`        | header arrangement and styling                                                               |
 | `src/theme/Footer.svelte`        | footer arrangement and styling                                                               |
 | `src/theme/Home.svelte`          | homepage arrangement and styling                                                             |
-| `src/theme/SessionHeader.svelte` | exam lobby, attempt, practice, summary, results and authoring bar                            |
+| `src/theme/SessionHeader.svelte` | attempt, practice, summary, results and authoring bar                                        |
 | `src/theme/Schema.svelte`        | structured data (JSON-LD), empty by default                                                  |
 | `src/theme/SiteScript.svelte`    | client-side site enhancements, empty by default                                              |
 | `src/lib/settings/site.ts`       | name, logo, metadata, nav, header exam menus, footer, homepage copy, licences, featured exam |
@@ -39,7 +39,7 @@ Practical consequences:
 
 - Links, social profiles, nav items, header exam menus (`site.headerExams`), study guides (`guides.ts`), homepage copy (a `site.ts` edit). No markup change, no merge conflict, no matter how many entries.
 - Restyling, reordering or dropping a block, a `src/theme/` edit.
-- The exam-session bar is one component (`src/theme/SessionHeader.svelte`) shared by the lobby, the timed attempt, practice, the summary, results and the authoring tool, so a change there applies to all six at once.
+- The exam-session bar is one component (`src/theme/SessionHeader.svelte`) shared by the timed attempt, practice, the summary, results and the authoring tool, so a change there applies to all five at once.
 - Custom markup that carries meaning (a new landmark, a dialog, a form control) belongs in `src/lib/`, or open a PR upstream, so it can be fixed for everyone.
 
 ## 1. Create your copy

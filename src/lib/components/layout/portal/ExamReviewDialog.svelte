@@ -56,7 +56,7 @@
 		const current = index === currentIndex;
 
 		return cn(
-			'oxy-focus relative flex aspect-square w-full items-center justify-center rounded-sm border-2 font-mono text-sm font-bold tabular-nums transition-colors duration-200',
+			'oxy-focus relative flex aspect-square w-full items-center justify-center rounded-sm border-2 font-mono text-sm font-bold tabular-nums transition-colors duration-200 cursor-pointer',
 
 			answered
 				? 'border-dark bg-dark text-light hover:bg-on-surface'
@@ -113,7 +113,13 @@
 						>
 							<span aria-hidden="true">{index + 1}</span>
 							{#if showFlags && flags[question.id]}
-								<IconFlag class="absolute top-px right-0 size-3.5 text-dark" aria-hidden="true" />
+								<IconFlag
+									class={cn(
+										'absolute top-px right-0 size-3.5',
+										answers[question.id] ? 'text-light' : 'text-dark'
+									)}
+									aria-hidden="true"
+								/>
 							{/if}
 						</button>
 					</li>

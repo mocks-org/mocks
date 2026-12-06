@@ -2,7 +2,7 @@
  * Pre-start time choice for one exam.
  * Time is the only adjustable exam parameter, the question count, the modules
  * and the pass mark come from the bank and never change from the end-user.
- * The choice is written before the lobby and read once when the attempt is
+ * The choice is written before the attempt and read once when the attempt is
  * created, so the attempt itself records the limit that was actually shown.
  * Clearing the attempt on Exit also clears this key.
  */

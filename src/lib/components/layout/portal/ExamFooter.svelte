@@ -2,12 +2,10 @@
 	import { browser } from '$app/env';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { onMount, untrack } from 'svelte';
 	import type { Exam } from '#lib/domain/types';
 	import ExamExitDialog from '#lib/components/layout/portal/ExamExitDialog.svelte';
 	import Button from '#lib/components/ui/Buttons.svelte';
-	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
 	import type { AttemptNav } from '#lib/utils/attempt-nav.svelte';
 	import {
 		answeredCount,
@@ -19,7 +17,6 @@
 	import { clearExamTimer, readExamTimer, secondsRemaining } from '#lib/utils/exam-timer-storage';
 	import { clearExamDuration } from '#lib/utils/exam-duration';
 	// Icons
-	import IconExit from '~icons/oxy/square-arrow-right-exit';
 	import IconArrowLeft from '~icons/oxy/arrow-left';
 	import IconArrowRight from '~icons/oxy/arrow-right';
 	import IconReview from '~icons/oxy/list-todo';
@@ -41,7 +38,6 @@
 
 	const examHref = $derived(resolve('/portal/[exam]', { exam: exam.slug }));
 	const resultsHref = $derived(resolve('/portal/[exam]/results', { exam: exam.slug }));
-	const isAttempt = $derived(page.route.id === '/portal/[exam]/start/attempt');
 	const isLast = $derived(nav.total > 0 && nav.currentIndex === nav.total - 1);
 
 	// The attempt page opens the Review dialog; returning focus to the counter
@@ -52,8 +48,8 @@
 
 	// Leaving the start flow (Exit, End exam, or a direct navigation) should not
 	// leave the browser stuck in fullscreen on the next page.
-	// The footer persists between the lobby and the attempt, so this only runs
-	// when the flow unmounts.
+	// The footer mounts with the attempt and unmounts when the flow ends, so this
+	// only runs when the flow unmounts.
 	onMount(() => {
 		// The menu closes before the dialog opens, so the dialog captures the
 		// triggger as the element to restore focus to.
@@ -79,14 +75,14 @@
 		};
 	});
 
-	// Browser Back is Exit, not a silent return to the lobby
-	// The guard runs only on the attempt. Submitting to results and the confirmed
-	// Exit are allowed through.
+	// Browser Back is Exit, not a silent return to the exam page.
+	// The footer only mounts on the attempt. Submitting to results and the
+	// confirmed Exit are allowed through.
 	beforeNavigate(({ to, cancel, willUnload }) => {
-		if (!browser || willUnload || !to || allowNavigation || !isAttempt) return;
+		if (!browser || willUnload || !to || allowNavigation) return;
 
 		const target = to.route.id ?? '';
-		if (target === '/portal/[exam]/start/attempt' || target === '/portal/[exam]/results') {
+		if (target === '/portal/[exam]/attempt' || target === '/portal/[exam]/results') {
 			return;
 		}
 
@@ -135,78 +131,59 @@
 <footer
 	class="fixed inset-x-0 bottom-0 z-20 border-t border-on-surface-muted bg-surface-accent px-2 py-1 sm:px-4"
 >
-	<div class="mx-auto flex min-h-11 w-full max-w-8xl items-center justify-center gap-2">
+	<div class="mx-auto my-1 flex min-h-11 w-full max-w-8xl items-center justify-center gap-2">
 		<div class="flex w-full max-w-xl min-w-0 justify-between">
-			{#if isAttempt}
-				{#if nav.total > 0}
+			{#if nav.total > 0}
+				<Button
+					variant="ghost"
+					size="sm"
+					type="button"
+					class="px-2 sm:px-4"
+					disabled={nav.currentIndex === 0}
+					onclick={() => nav.goTo(nav.currentIndex - 1)}
+				>
+					<IconArrowLeft class="size-4" aria-hidden="true" />
+					Previous
+				</Button>
+
+				<Button
+					variant="ghost"
+					size="sm"
+					type="button"
+					class="gap-1 px-2 font-mono tabular-nums"
+					aria-haspopup="dialog"
+					bind:ref={reviewButton}
+					onclick={() => nav.onReview()}
+				>
+					{nav.currentIndex + 1} / {nav.total}<IconReview
+						class="size-4.5"
+						aria-hidden="true"
+					/><span class="sr-only">. Review questions</span>
+				</Button>
+
+				{#if isLast}
 					<Button
-						variant="ghost"
+						variant="danger"
 						size="sm"
 						type="button"
 						class="px-2 sm:px-4"
-						disabled={nav.currentIndex === 0}
-						onclick={() => nav.goTo(nav.currentIndex - 1)}
+						aria-haspopup="dialog"
+						onclick={openEndDialog}
 					>
-						<IconArrowLeft class="size-4" aria-hidden="true" />
-						Previous
+						Submit exam
 					</Button>
-
+				{:else}
 					<Button
-						variant="ghost"
+						variant="secondary"
 						size="sm"
 						type="button"
-						class="gap-1 px-2 font-mono tabular-nums"
-						aria-haspopup="dialog"
-						bind:ref={reviewButton}
-						onclick={() => nav.onReview()}
+						class="px-2 sm:px-4"
+						onclick={() => nav.goTo(nav.currentIndex + 1)}
 					>
-						{nav.currentIndex + 1} / {nav.total}<IconReview
-							class="size-4.5"
-							aria-hidden="true"
-						/><span class="sr-only">. Review questions</span>
+						Next
+						<IconArrowRight class="size-4" aria-hidden="true" />
 					</Button>
-
-					{#if isLast}
-						<Button
-							variant="danger"
-							size="sm"
-							type="button"
-							class="px-2 sm:px-4"
-							aria-haspopup="dialog"
-							onclick={openEndDialog}
-						>
-							Submit exam
-						</Button>
-					{:else}
-						<Button
-							variant="secondary"
-							size="sm"
-							type="button"
-							class="px-2 sm:px-4"
-							onclick={() => nav.goTo(nav.currentIndex + 1)}
-						>
-							Next
-							<IconArrowRight class="size-4" aria-hidden="true" />
-						</Button>
-					{/if}
 				{/if}
-			{:else}
-				<div class="flex min-w-0 items-center gap-2 text-xs font-semibold">
-					<Button
-						variant="ghost"
-						size="sm"
-						type="button"
-						aria-haspopup="dialog"
-						onclick={() => (exitDialogOpen = true)}
-					>
-						<IconExit class="size-4" aria-hidden="true" />
-						Exit exam
-					</Button>
-					<div class="hidden min-w-0 items-center gap-2 sm:flex">
-						<span class="h-3 w-0.5 bg-primary-accent"></span>
-						<span lang={exam.contentLocale} class="truncate"><ExamTitle title={exam.title} /></span>
-					</div>
-				</div>
 			{/if}
 		</div>
 	</div>

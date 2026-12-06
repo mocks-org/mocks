@@ -63,7 +63,7 @@
 	breadcrumbs={crumbs}
 />
 
-<article class="mx-auto w-full max-w-prose px-24">
+<article class="mx-auto w-full max-w-prose py-24">
 	{#if title}
 		<h1 class="text-5xl leading-tight font-bold tracking-tight text-pretty sm:text-6xl">
 			{title}

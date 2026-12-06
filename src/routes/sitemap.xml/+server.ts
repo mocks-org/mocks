@@ -18,8 +18,8 @@ const hrefFor = (id: RouteId) => resolve(id as '/(site)');
  * Generated per request because the exam list lives in D1, not in `content/`.
  * Installing a pack and seeding the database adds its exam page to the sitemap
  * without a code or file change.
- * The start page is intentionally absent, since it is a session entry point,
- * not a standalone result.
+ * The attempt path is intentionally absent, since it is a session entry point,
+ * not a standalone result and of no SEO value.
  */
 export const GET: RequestHandler = async ({ platform }) => {
 	const repository = getBankRepository(platform?.env.DB ?? env.DB);
@@ -30,7 +30,7 @@ export const GET: RequestHandler = async ({ platform }) => {
 		...site.headerLinks.map(({ id }) => hrefFor(id)),
 		...site.footerLinks.map(({ id }) => hrefFor(id)),
 		...guides.map(({ routeId }) => hrefFor(routeId)),
-		// The timed attempt is `noindex`, so only the exam lobby is listed.
+		// The timed attempt is `noindex`, so only the exam page is listed.
 		...exams.map(({ slug }) => resolve('/portal/[exam]', { exam: slug }))
 	];
 

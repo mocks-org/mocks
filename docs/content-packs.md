@@ -37,19 +37,19 @@ Question rules live in [authoring](./authoring.md), installing packs in your own
 
 Every user-visible detail about a pack comes from the pack. `exam.json` holds the per-pack row, each `<kind>/bank.json` holds its bank settings and modules, and none of it is hardcoded in the app.
 
-| Field                              | Where       | Effect                                                                                    |
-| ---------------------------------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `title`, `provider`, `providerUrl` | `exam.json` | name and attribution on the lobby and the exam page                                       |
-| `durationMinutes`                  | `exam.json` | default timer: the start page offers 1x, 1.25x, 1.5x, and 2x, and the timer can be paused |
-| `questionCount`                    | `exam.json` | questions drawn for one attempt                                                           |
-| `modules[].questionCount`          | `bank.json` | questions each module contributes (they must add up to `questionCount`)                   |
-| `optionCount`                      | both        | options per question, 2 to 10, fixed for the whole pack                                   |
-| `passPercent`                      | `exam.json` | pass mark shown before starting and used in results, 0 to 100                             |
-| `questionOrder`                    | `exam.json` | `mixed` shuffles across modules, `grouped` keeps module order                             |
-| `optionOrder`                      | `exam.json` | `shuffle` or `fixed`                                                                      |
-| `disclaimer`                       | `exam.json` | required text shown with the pack (put the real provenance there)                         |
-| `unofficial`                       | `exam.json` | `true` shows the "Unofficial" badge and wording                                           |
-| `status`                           | both        | `draft`, `published`, or `retired` (a published bank needs a published exam)              |
+| Field                              | Where       | Effect                                                                                   |
+| ---------------------------------- | ----------- | ---------------------------------------------------------------------------------------- |
+| `title`, `provider`, `providerUrl` | `exam.json` | name and attribution on the exam page                                                    |
+| `durationMinutes`                  | `exam.json` | default timer: the exam page offers 1x, 1.25x, 1.5x, and 2x, and the timer can be paused |
+| `questionCount`                    | `exam.json` | questions drawn for one attempt                                                          |
+| `modules[].questionCount`          | `bank.json` | questions each module contributes (they must add up to `questionCount`)                  |
+| `optionCount`                      | both        | options per question, 2 to 10, fixed for the whole pack                                  |
+| `passPercent`                      | `exam.json` | pass mark shown before starting and used in results, 0 to 100                            |
+| `questionOrder`                    | `exam.json` | `mixed` shuffles across modules, `grouped` keeps module order                            |
+| `optionOrder`                      | `exam.json` | `shuffle` or `fixed`                                                                     |
+| `disclaimer`                       | `exam.json` | required text shown with the pack (put the real provenance there)                        |
+| `unofficial`                       | `exam.json` | `true` shows the "Unofficial" badge and wording                                          |
+| `status`                           | both        | `draft`, `published`, or `retired` (a published bank needs a published exam)             |
 
 `modules` is a list, so one pack can have any number of sections, from a single "General knowledge" module to a full certification blueprint.
 

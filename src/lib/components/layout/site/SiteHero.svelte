@@ -5,6 +5,7 @@
 	import { site } from '#lib/settings/site';
 	import Button from '#lib/components/ui/Buttons.svelte';
 	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
+	import { clearAttemptSession } from '#lib/utils/attempt-session';
 
 	type Props = {
 		exam: ExamSummary;
@@ -13,7 +14,7 @@
 
 	let { exam, class: className }: Props = $props();
 
-	const examHref = $derived(resolve('/portal/[exam]/start', { exam: exam.slug }));
+	const attemptHref = $derived(resolve('/portal/[exam]/attempt', { exam: exam.slug }));
 	const infoExamHref = $derived(resolve('/portal/[exam]', { exam: exam.slug }));
 </script>
 
@@ -34,7 +35,13 @@
 		</p>
 	</div>
 	<div class="mt-12 flex w-full flex-col items-stretch gap-4 sm:items-center md:flex-row">
-		<Button variant="primary" size="lg" href={examHref} class="w-full md:w-60">
+		<Button
+			variant="primary"
+			size="lg"
+			href={attemptHref}
+			class="w-full md:w-60"
+			onclick={() => clearAttemptSession(exam.slug)}
+		>
 			{site.home.startCta}
 		</Button>
 		<Button variant="secondary" size="lg" href={infoExamHref} class="w-full md:w-60">

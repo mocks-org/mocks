@@ -7,8 +7,8 @@
 </script>
 
 {#if site.social.length > 0}
-	<nav aria-label={`${site.name} social links`} class={cn(className)}>
-		<small class="inline-flex flex-wrap items-center gap-2 font-semibold">
+	<nav aria-label={`${site.name} social links`}>
+		<small class={cn('inline-flex flex-wrap items-center gap-2', className)}>
 			{#each site.social as profile, index (profile.href)}
 				{@const context = `${site.name} on `}
 				{#if index > 0}
@@ -17,11 +17,9 @@
 				<!-- The site name makes the link purpose survive link-only navigation (SC 2.4.9) -->
 				<ExternalLink
 					href={profile.href}
-					class="inline-flex min-h-11 min-w-11 items-center justify-center no-underline"
+					class="inline-flex min-h-11 min-w-11 items-center justify-center px-2"
 				>
-					<span class="underline underline-offset-2">
-						<span class="sr-only">{context}</span>{profile.label}
-					</span>
+					<span class="sr-only">{context}</span>{profile.label}
 				</ExternalLink>
 			{/each}
 		</small>

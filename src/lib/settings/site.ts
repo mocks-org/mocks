@@ -10,7 +10,7 @@ export type SiteNavLink = {
 };
 
 /**
- * An exam dropdown in the header. The menu is built from the exam lobby, its
+ * An exam dropdown in the header. The menu is built from the exam page, its
  * practice mode and every guide whose `exam` matches the slug, so adding a
  * guide to `guides.ts` adds it to the menu wihtout touching this file
  */

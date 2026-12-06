@@ -9,14 +9,15 @@
 	import ModuleScoreBars from '#lib/components/layout/portal/ModuleScoreBars.svelte';
 	import ResultQuestionList from '#lib/components/layout/portal/ResultQuestionList.svelte';
 	import ResultFooter from '#lib/components/layout/portal/ResultFooter.svelte';
-	import FullscreenButton from '#lib/components/layout/portal/FullscreenButton.svelte';
+	import ResultExitButton from '#lib/components/layout/portal/ResultExitButton.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import { readAttempt } from '#lib/utils/attempt-storage';
+	import { clearAttemptSession } from '#lib/utils/attempt-session';
 	import { buildResultsView, type ResultsView } from '#lib/utils/results-view';
 
 	let { data }: PageProps = $props();
 
-	const startHref = $derived(resolve('/portal/[exam]/start', { exam: data.exam.slug }));
+	const attemptHref = $derived(resolve('/portal/[exam]/attempt', { exam: data.exam.slug }));
 	const scoreEndpoint = $derived(resolve('/portal/[exam]/results/score', { exam: data.exam.slug }));
 
 	let view = $state<ResultsView | null>(null);
@@ -33,10 +34,14 @@
 	/**
 	 * Escape backs out one level.
 	 * Closes the question that holds focus, and when nothing is open it moves to
-	 * Back to top in the fixed footer. The review list is long, and both Tab and
-	 * Shift+Tab walk it one question at a time, so a keyboard user deep in the
-	 * list otherwise has no quick way to the top or to the exit. One Tab from
-	 * there reaches Leave exam. Dialogs keep their own Escape handling.
+	 * Back to top in the fixed footer.
+	 *
+	 * The review list is long, and both Tab and Shift+Tab walk it one question
+	 * at a time, so a keyboard user deep in the list otherwise has no quick way
+	 * back to the top.
+	 *
+	 * Leave exam stays in the sticky header.
+	 * Dialogs keep their own Escape handling.
 	 */
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -65,8 +70,7 @@
 
 	/**
 	 * Focus lands on Back to top in the fixed footer.
-	 * It is always on screen and it draws the focus ring. Tab from there reaches
-	 * Leave exam.
+	 * It is always on screen and it draws the focus ring.
 	 */
 	function focusBackToTop() {
 		document.getElementById('results-top')?.focus();
@@ -133,19 +137,19 @@
 		{/snippet}
 
 		{#snippet actions()}
-			<FullscreenButton />
+			<ResultExitButton exam={data.exam} />
 		{/snippet}
 	</SessionHeader>
 
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto w-full max-w-6xl flex-1 px-3 pt-8 pb-24 sm:px-6 sm:pt-12 sm:pb-28"
+		class="oxy-focus mx-auto mt-2 mb-18 w-full max-w-6xl flex-1 scroll-m-18 rounded px-3 pt-8 pb-24 sm:px-6 sm:pt-12 sm:pb-28"
 	>
 		<h1
 			id="results-heading"
 			tabindex="-1"
-			class="oxy-focus mb-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl"
+			class="oxy-focus mb-6 rounded text-2xl font-bold tracking-tight text-balance sm:text-3xl"
 		>
 			Your results
 		</h1>
@@ -161,7 +165,9 @@
 					This tab has no finished attempt. Results are kept in this tab only, so start an exam to
 					see your score.
 				</p>
-				<Button class="mt-4" href={startHref}>Start an exam</Button>
+				<Button class="mt-4" href={attemptHref} onclick={() => clearAttemptSession(data.exam.slug)}>
+					Start an exam
+				</Button>
 			</div>
 		{:else if status === 'error'}
 			<div
@@ -172,7 +178,13 @@
 				<p class="mt-2 text-sm leading-relaxed text-on-surface-muted">{errorMessage}</p>
 				<div class="mt-4 flex flex-wrap gap-2">
 					<Button type="button" onclick={load}>Try again</Button>
-					<Button variant="secondary" href={startHref}>Start a new attempt</Button>
+					<Button
+						variant="secondary"
+						href={attemptHref}
+						onclick={() => clearAttemptSession(data.exam.slug)}
+					>
+						Start a new attempt
+					</Button>
 				</div>
 			</div>
 		{:else if view}

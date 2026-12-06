@@ -20,11 +20,11 @@
 		-->
 		<ul class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-on-surface-muted" aria-hidden="true">
 			<li class="flex items-center gap-1.5">
-				<span class="size-2.5 rounded-sm bg-on-correct-surface"></span>
+				<span class="size-2.5 rounded-full bg-on-correct-surface"></span>
 				Correct
 			</li>
 			<li class="flex items-center gap-1.5">
-				<span class="size-2.5 rounded-sm bg-on-wrong-surface"></span>
+				<span class="size-2.5 rounded-full bg-on-wrong-surface"></span>
 				Incorrect
 			</li>
 		</ul>

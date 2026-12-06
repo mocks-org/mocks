@@ -113,8 +113,16 @@
 		<div>
 			<h2 id="review-heading" class="text-lg font-bold">Question review</h2>
 			<p class="mt-1 max-w-prose text-sm text-on-surface-muted">
-				Press Enter on a question to open the explanation, the answer options and the sources.
-				Escape closes an open question; when nothing is open it moves to Back to top.
+				Press <kbd class="font-semibold text-black">Enter</kbd> on a question to open the
+				explanation, the answer options and the sources. Escape (<kbd
+					class="font-semibold text-black"
+				>
+					ESC
+				</kbd>) closes an open question. When nothing is open, Escape (<kbd
+					class="font-semibold text-black"
+				>
+					ESC
+				</kbd>) it moves to Back to top.
 			</p>
 		</div>
 
@@ -151,7 +159,7 @@
 			{#each visible as question (question.id)}
 				<li>
 					<details
-						class="group rounded border border-surface-muted bg-surface-accent open:border-on-surface-muted"
+						class="group rounded border border-on-surface-muted bg-surface-accent open:border-2 open:border-dark"
 						ontoggle={(event) => focusPanelHeading(event, question)}
 					>
 						<summary

@@ -7,14 +7,17 @@
 
 	let { data, children }: LayoutProps = $props();
 
-	// The footer is rendered here, the attempt page owns the state, so the page
-	// registers its handlers on this object and the footer reads them back.
+	// The attempt page owns the state, the footer only reads it back.
 	const nav = new AttemptNav();
 	provideAttemptNav(nav);
 
-	// Move focus to the new page's main region when the lobby, attempt, or exit
-	// changes routes. The attempt focuses its question heading once the questions
-	// load, so this is the fallback duting that request.
+	// The footer waits until the questions are ready, so the loading state and the
+	// opening countdown have no session chrome.
+	const footerReady = $derived(!nav.countingDown && nav.total > 0);
+
+	// Move focus to the new page's main region when the attempt or exit changes
+	// routes. The attempt focuses its question heading once the questions load,
+	// so this is the fallback during that request.
 	afterNavigate(({ from }) => {
 		if (!browser || !from) return;
 
@@ -25,4 +28,6 @@
 </script>
 
 {@render children()}
-<ExamFooter exam={data.exam} {nav} />
+{#if footerReady}
+	<ExamFooter exam={data.exam} {nav} />
+{/if}

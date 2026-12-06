@@ -34,10 +34,10 @@
 </script>
 
 <!--
-	FORK-OWNED FILE -- the exam-session bar used by the lobby, the timed attempt,
-	practice, the practice summary, results, and the authoring tool.
-	Change the sticky offsets, sizes, order or which controls appear, the landmark
-	and skip link stay in the #lib shell.
+	FORK-OWNED FILE -- the exam-session bar used by the timed attempt, practice, 
+	the practice summary, results, and the authoring tool.
+	Change the sticky offsets, sizes, order or which controls appear, the 
+	landmark and skip link stay in the #lib shell.
 	Do not add aria-*, role, tabindex or landmark elements here.
 	Run `pnpm theme:check` after editing.
 -->
