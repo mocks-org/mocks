@@ -12,11 +12,12 @@
 	import FullscreenButton from '#lib/components/layout/portal/FullscreenButton.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import { readAttempt } from '#lib/utils/attempt-storage';
+	import { clearAttemptSession } from '#lib/utils/attempt-session';
 	import { buildResultsView, type ResultsView } from '#lib/utils/results-view';
 
 	let { data }: PageProps = $props();
 
-	const startHref = $derived(resolve('/portal/[exam]/start', { exam: data.exam.slug }));
+	const attemptHref = $derived(resolve('/portal/[exam]/attempt', { exam: data.exam.slug }));
 	const scoreEndpoint = $derived(resolve('/portal/[exam]/results/score', { exam: data.exam.slug }));
 
 	let view = $state<ResultsView | null>(null);
@@ -161,7 +162,9 @@
 					This tab has no finished attempt. Results are kept in this tab only, so start an exam to
 					see your score.
 				</p>
-				<Button class="mt-4" href={startHref}>Start an exam</Button>
+				<Button class="mt-4" href={attemptHref} onclick={() => clearAttemptSession(data.exam.slug)}>
+					Start an exam
+				</Button>
 			</div>
 		{:else if status === 'error'}
 			<div
@@ -172,7 +175,13 @@
 				<p class="mt-2 text-sm leading-relaxed text-on-surface-muted">{errorMessage}</p>
 				<div class="mt-4 flex flex-wrap gap-2">
 					<Button type="button" onclick={load}>Try again</Button>
-					<Button variant="secondary" href={startHref}>Start a new attempt</Button>
+					<Button
+						variant="secondary"
+						href={attemptHref}
+						onclick={() => clearAttemptSession(data.exam.slug)}
+					>
+						Start a new attempt
+					</Button>
 				</div>
 			</div>
 		{:else if view}
