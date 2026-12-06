@@ -6,6 +6,7 @@
 	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
 	import { guides } from '#lib/settings/guides';
 	import { site } from '#lib/settings/site';
+	import { clearAttemptSession } from '#lib/utils/attempt-session';
 
 	let { data }: PageProps = $props();
 
@@ -61,7 +62,11 @@
 						<span class="block text-sm text-on-surface-muted">{exam.provider}</span>
 					</li>
 					<li>
-						<a class={linkClass} href={resolve('/portal/[exam]/start', { exam: exam.slug })}>
+						<a
+							class={linkClass}
+							href={resolve('/portal/[exam]/attempt', { exam: exam.slug })}
+							onclick={() => clearAttemptSession(exam.slug)}
+						>
 							Start the <ExamTitle title={exam.title} /> mock exam
 						</a>
 					</li>

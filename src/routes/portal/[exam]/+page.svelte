@@ -10,6 +10,7 @@
 	import Header from '#theme/Header.svelte';
 	import Footer from '#theme/Footer.svelte';
 	import { site } from '#lib/settings/site';
+	import { clearAttemptSession } from '#lib/utils/attempt-session';
 	import {
 		buildDurationOptions,
 		readExamDuration,
@@ -35,10 +36,10 @@
 	);
 	const extended = $derived(selectedOption.minutes !== data.exam.durationMinutes);
 
-	const lobbyHref = $derived(resolve('/portal/[exam]/start', { exam: data.exam.slug }));
+	const attemptHref = $derived(resolve('/portal/[exam]/attempt', { exam: data.exam.slug }));
 	const practiceHref = $derived(resolve('/portal/[exam]/practice', { exam: data.exam.slug }));
 
-	// Restore the last choice when the user comes back from the lobby
+	// Restore the last choice when the user comes back from the attempt
 	onMount(() => {
 		const stored = readExamDuration(data.exam.slug);
 		if (stored && durationOptions.some((option) => option.minutes === stored)) {
@@ -48,6 +49,8 @@
 
 	function handleStart() {
 		writeExamDuration(data.exam.slug, selectedOption.minutes);
+		// Start always begins a new attempt, never resumes one left in this tab.
+		clearAttemptSession(data.exam.slug);
 	}
 </script>
 
@@ -184,18 +187,38 @@
 								{/each}
 							</RadioGroup.Root>
 						</fieldset>
+
+						<div class="mt-6 border-t-2 border-on-surface-muted pt-3">
+							<h4 class="text-xs font-bold tracking-wide text-on-surface uppercase">
+								Before you start
+							</h4>
+							<ul
+								class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-on-surface-muted"
+							>
+								<li>Don't spend too long on one question. Flag it and come back.</li>
+								<li>Answer every question. A blank answer is marked incorrect.</li>
+								<li>Use the full time. Revisit flagged questions before you submit.</li>
+								<li>Read all answers before choosing.</li>
+							</ul>
+						</div>
 					</div>
 
 					<div class="mt-6 pt-6">
-						<Button href={lobbyHref} size="lg" class="w-full" onclick={handleStart}>
-							Start exam
-							<span class="font-mono text-sm font-normal">({selectedOption.minutes} min)</span>
-						</Button>
-						<p class="mt-3 text-xs font-medium text-on-surface-muted">
+						<p class="text-xs font-medium text-on-surface-muted">
 							{#if extended}
 								Extended time selected.
 							{/if}
 						</p>
+						<p
+							class="mt-3 rounded-r-lg border-l-4 border-primary-accent bg-surface-muted p-3 text-sm leading-relaxed lg:hidden"
+						>
+							<strong class="font-semibold">Desktop recommended.</strong>
+							For conditions closest to the official exam, use a desktop or laptop.
+						</p>
+						<Button href={attemptHref} size="lg" class="mt-6 w-full" onclick={handleStart}>
+							Start exam
+							<span class="font-mono text-sm font-normal">({selectedOption.minutes} min)</span>
+						</Button>
 					</div>
 				</div>
 
