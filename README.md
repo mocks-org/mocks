@@ -88,7 +88,7 @@ pnpm build
 pnpm exec wrangler deploy
 ```
 
-- Update the `url` and `contentUpdatedAt` in `src/lib/settings/site.ts` to your domain and last content date (they set the canonical, sitemap, and robots URLs, and the sitemap `lastmod`).
+- Update the `url` in `src/lib/settings/site.ts` to your domain (it sets the canonical, sitemap, and robots URLs). Content pages take their sitemap `<lastmod>` from frontmatter `date`, and exam pages from the pack release recorded at install. Set `contentUpdatedAt` to the last change of the pages that have neither (homepage, site map).
 - Enable Actions in the repository settings if you want the content-sync pull requests, and redeploy whenever the site or content changes.
 
 The full walkthrough, including database setup and troubleshooting, is in [Deploy to Cloudflare](docs/deploy.md).
