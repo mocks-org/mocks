@@ -35,7 +35,13 @@ const packEntrySchema = z.object({
 	ref: z
 		.string()
 		.trim()
-		.regex(/^[0-9a-f]{40}$/, 'A pack ref must be a full 40-character commit SHA.')
+		.regex(/^[0-9a-f]{40}$/, 'A pack ref must be a full 40-character commit SHA.'),
+	/**
+	 * Release date of the pinned tag (`YYYY-MM-DD`), captured by
+	 * `content:add/update`. Seeded into D1 so a page can show when its content
+	 * changed. Absent when the ref is not a tagged release.
+	 */
+	releasedAt: z.iso.date().optional()
 });
 
 export type PackEntry = z.infer<typeof packEntrySchema>;

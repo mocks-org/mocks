@@ -75,7 +75,7 @@
 		</p>
 	{/if}
 	<div
-		class="prose mt-12 prose-mocks prose-h2:mt-12 prose-h2:mb-3 prose-a:underline prose-a:underline-offset-2 prose-a:hover:decoration-2 prose-a:hover:underline-offset-4 prose-strong:font-semibold"
+		class="prose mt-12 prose-mocks prose-h2:mt-12 prose-h2:mb-3 prose-a:underline prose-a:underline-offset-2 prose-a:transition-all prose-a:duration-300 prose-a:hover:decoration-2 prose-a:hover:underline-offset-4 prose-strong:font-semibold"
 	>
 		{@render children?.()}
 	</div>

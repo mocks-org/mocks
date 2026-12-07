@@ -1,0 +1,1 @@
+ALTER TABLE `exams` ADD `released_at` text;

@@ -76,7 +76,8 @@ function toExamSummary(row: ExamRow): ExamSummary {
 		questionOrder: row.questionOrder as ExamSummary['questionOrder'],
 		optionOrder: row.optionOrder as ExamSummary['optionOrder'],
 		optionLabelStyle: row.optionLabelStyle as ExamSummary['optionLabelStyle'],
-		disclaimer: row.disclaimer
+		disclaimer: row.disclaimer,
+		releasedAt: row.releasedAt
 	};
 }
 

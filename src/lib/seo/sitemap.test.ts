@@ -3,32 +3,55 @@ import { buildSitemap } from './sitemap';
 
 describe('buildSitemap', () => {
 	it('resolves paths against the configured origin', () => {
-		const xml = buildSitemap(['/', '/about'], 'https://example.com');
+		const xml = buildSitemap([{ path: '/' }, { path: '/about' }], 'https://example.com');
 
 		expect(xml).toContain('<loc>https://example.com/</loc>');
 		expect(xml).toContain('<loc>https://example.com/about</loc>');
 	});
 
 	it('deduplicates repeated paths', () => {
-		const xml = buildSitemap(['/', '/about', '/about'], 'https://example.com');
+		const xml = buildSitemap(
+			[{ path: '/' }, { path: '/about' }, { path: '/about' }],
+			'https://example.com'
+		);
 
 		expect(xml.match(/<loc>/g)).toHaveLength(2);
 	});
 
 	it('escapes XML-sensitive characters', () => {
-		const xml = buildSitemap(['/search?q=a&b=1'], 'https://example.com');
+		const xml = buildSitemap([{ path: '/search?q=a&b=1' }], 'https://example.com');
 
 		expect(xml).toContain('q=a&amp;b=1');
 	});
 
-	it('adds a lastmod to every entry when one is provided', () => {
-		const xml = buildSitemap(['/', '/about'], 'https://example.com', '2026-12-04');
+	it('adds a per-entry lastmod when one is provided', () => {
+		const xml = buildSitemap(
+			[
+				{ path: '/', lastmod: '2026-12-07' },
+				{ path: '/accessibility', lastmod: '2026-12-03' }
+			],
+			'https://example.com'
+		);
 
-		expect(xml.match(/<lastmod>2026-12-04<\/lastmod>/g)).toHaveLength(2);
+		expect(xml).toContain('<loc>https://example.com/</loc>\n\t\t<lastmod>2026-12-07</lastmod>');
+		expect(xml).toContain(
+			'<loc>https://example.com/accessibility</loc>\n\t\t<lastmod>2026-12-03</lastmod>'
+		);
 	});
 
-	it('omits lastmod when none is provided', () => {
-		const xml = buildSitemap(['/', '/about'], 'https://example.com');
+	it('falls back to the site date for entries without one', () => {
+		const xml = buildSitemap(
+			[{ path: '/', lastmod: '2026-12-07' }, { path: '/about' }],
+			'https://example.com',
+			'2026-12-04'
+		);
+
+		expect(xml.match(/<lastmod>2026-12-07<\/lastmod>/g)).toHaveLength(1);
+		expect(xml.match(/<lastmod>2026-12-04<\/lastmod>/g)).toHaveLength(1);
+	});
+
+	it('omits lastmod when neither an entry date nor a fallback is provided', () => {
+		const xml = buildSitemap([{ path: '/' }, { path: '/about' }], 'https://example.com');
 
 		expect(xml).not.toContain('<lastmod>');
 	});

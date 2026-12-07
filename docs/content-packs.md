@@ -76,7 +76,8 @@ The app still calls the unit an **"exam"** in its routes and copy (`/portal/<exa
 {
 	"cpacc": {
 		"source": "https://github.com/mocks-org/mocks-cpacc",
-		"ref": "8128994c4bedef3208327e09cb929366379e171d"
+		"ref": "78e1a11aa1495a55fa9aa0580bea0acce0d7e80a",
+		"releasedAt": "2026-11-29"
 	}
 }
 ```
@@ -84,6 +85,7 @@ The app still calls the unit an **"exam"** in its routes and copy (`/portal/<exa
 - The key is both the directory name (`content/cpacc/`) and the exam slug declared by `exam.json`, they **must** agree.
 - `source` is a portable locator. The sync CLI accepts `https://github.com/owner/repo`, `git@github.com:owner/repo`, `github:owner/repo`, `owner/repo`, or a local path, and writes the normalised remote form (or the value passed with `--source`) to the manifest. Commit a remote URL, **not a local path**, or the pin stops working on another machine.
 - `ref` is a **full 40-character commit SHA**, never a branch or tag. A tag can be moved and a branch changes under you, a SHA makes the build reproducible and the diff auditable.
+- `releasedAt` is the day of the release tag that points at `ref` (`YYYY-MM-DD`). `content:add`/`content:update` fill it from the tag in the fetched clone, so a ref that is not a tagged release has no date. The seed writes it to `exams.released_at`, and the exam page and its sitemap `<lastmod>` both read that row, so the date on the page is the date of the content actually loaded. It is optional, `pnpm content:check` accepts an entry without it.
 
 The bundled `content/demo/` pack is not in the manifest and is never synced. Its exam slug is `cpacc-demo`, and the demo directory keeps that name for continuity. `pnpm content:check` fails if the demo is pinned or if a manifest entry and a `content/` directory disagree.
 
@@ -287,6 +289,7 @@ A sync that writes anything outside `content/` is a **bug**. Treat a diff in `sr
 | `content/x/ is not pinned in content/packs.json`                    | Add it with `pnpm content:add`, or delete the directory.                                              |
 | A pack is still listed in `pnpm dev` after removing it              | D1 still holds its rows. Reseed the database, or delete `.wrangler/state/v3/d1` and re-migrate.       |
 | A freshly added pack does not appear in the app                     | `content:add` copies files but does not seed. Run `pnpm bank:seed:local --exam <slug>`.               |
+| The exam page shows no release date                                 | The pinned `ref` is not a tagged release. `pnpm content:update <exam>` moves to the newest tag.       |
 | `The directory name and manifest key must match the exam slug`      | Rename the directory or change `exam.json`/the manifest key.                                          |
 | `uses schemaVersion N, but this app supports …`                     | Use a supported schema version, or update the app.                                                    |
 | `Question ID … is already used by …`                                | Two packs share an ID prefix. Make the slugs and prefixes unique.                                     |

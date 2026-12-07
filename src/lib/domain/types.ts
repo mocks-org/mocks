@@ -25,6 +25,8 @@ export interface ExamSummary {
 	optionOrder: 'shuffle' | 'fixed';
 	optionLabelStyle: 'numeric' | 'alpha' | 'none';
 	disclaimer: string;
+	/** Release date of the content pack that seeded this exam (`YYYY-MM-DD`). */
+	releasedAt: string | null;
 }
 
 export interface ModuleSummary {

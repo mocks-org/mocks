@@ -3,12 +3,23 @@ import { join } from 'node:path';
 import { buildBankFile } from '../../src/lib/authoring/bank-source.ts';
 import { buildBankSql } from '../../src/lib/authoring/bank-sql.ts';
 import { bankFileSchema, type BankFile } from '../../src/lib/authoring/schema.ts';
+import { readManifest } from '../content/packs.ts';
 import { repoRoot, type BankSource } from './source.ts';
 
 export interface BankArtifacts {
 	bankFile: BankFile;
 	jsonPath: string;
 	sqlPath: string;
+}
+
+/** The pinned pack's release date, or undefined for the demo and untagged refs. */
+function releasedAtFor(examSlug: string): string | undefined {
+	try {
+		return readManifest()[examSlug]?.releasedAt;
+	} catch {
+		// A pack built from a standalone checkout has no app manifest beside it.
+		return undefined;
+	}
 }
 
 /**
@@ -18,7 +29,7 @@ export interface BankArtifacts {
 export function writeBankArtifacts(source: BankSource): BankArtifacts {
 	const questions = source.questions.map((item) => item.question);
 	const bankFile = bankFileSchema.parse(buildBankFile(source.meta, questions));
-	const sql = buildBankSql(source.exam, source.bank, questions);
+	const sql = buildBankSql(source.exam, source.bank, questions, releasedAtFor(source.exam.slug));
 
 	const outputDirectory = join(repoRoot, 'build/bank');
 	mkdirSync(outputDirectory, { recursive: true });

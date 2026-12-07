@@ -258,6 +258,14 @@
 								{/each}
 							</tbody>
 						</table>
+
+						<p class="mt-4 border-t border-on-surface-muted/30 pt-3 text-xs text-on-surface-muted">
+							Question bank
+							<span class="font-mono font-semibold text-on-surface">v{data.exam.bank.version}</span>
+							{#if data.exam.releasedAt}
+								(released <time datetime={data.exam.releasedAt}>{data.exam.releasedAt}</time>)
+							{/if}
+						</p>
 					</section>
 
 					<!-- Practice mode -->

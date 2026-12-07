@@ -33,7 +33,17 @@ function comment(value: string): string {
 	return `-- ${value.replace(/\r?\n/g, ' ')}`;
 }
 
-export function buildBankSql(exam: ExamConfig, bank: BankSettings, questions: Question[]): string {
+/**
+ * `releasedAt` is the pack release date from the manifest pin, NOT from
+ * `exam.json`, so the date describes the snapshot actually seeded. Pass `null`
+ * for the bundled demo or a ref that is not a tagged release.
+ */
+export function buildBankSql(
+	exam: ExamConfig,
+	bank: BankSettings,
+	questions: Question[],
+	releasedAt?: string | null
+): string {
 	const moduleOrder = new Map(bank.modules.map((module, index) => [module.id, index]));
 	const ordered = [...questions].sort((left, right) => {
 		const leftModule = moduleOrder.get(left.module) ?? Number.MAX_SAFE_INTEGER;
@@ -54,7 +64,7 @@ export function buildBankSql(exam: ExamConfig, bank: BankSettings, questions: Qu
 		'\tid, slug, title, provider, provider_url, unofficial, content_locale,',
 		'\tblueprint_version, duration_minutes, question_count, option_count,',
 		'\tpass_percent, sampling, question_order, option_order, option_label_style,',
-		'\tdisclaimer, status',
+		'\tdisclaimer, status, released_at',
 		') VALUES (',
 		[
 			text(exam.id),
@@ -74,7 +84,8 @@ export function buildBankSql(exam: ExamConfig, bank: BankSettings, questions: Qu
 			text(exam.optionOrder),
 			text(exam.optionLabelStyle),
 			text(exam.disclaimer),
-			text(exam.status)
+			text(exam.status),
+			text(releasedAt)
 		]
 			.map((value) => `\t${value}`)
 			.join(',\n'),
@@ -98,6 +109,7 @@ export function buildBankSql(exam: ExamConfig, bank: BankSettings, questions: Qu
 			'option_label_style = excluded.option_label_style',
 			'disclaimer = excluded.disclaimer',
 			'status = excluded.status',
+			'released_at = excluded.released_at',
 			'updated_at = unixepoch() * 1000'
 		]
 			.map((value) => `\t${value}`)
