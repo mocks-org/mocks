@@ -9,7 +9,8 @@ import {
 	loadPackDir,
 	readManifest,
 	writeManifest,
-	type LoadedPack
+	type LoadedPack,
+	type PackEntry
 } from './packs.ts';
 import { printIssues, repoRoot } from '../bank/source.ts';
 
@@ -170,6 +171,26 @@ function latestTag(dir: string): string | undefined {
 		.map((tag) => tag.trim())
 		.filter(Boolean);
 	return tags[0];
+}
+
+/**
+ * The release date of the tag that points at a commit, so a pack that is
+ * installed from a release can carry that date into `content/packs.json`.
+ * The date comes from the temp clone's tag, not the GitHub API: the pinned SHA
+ * already identifies the release, and a ref between releases has no date.
+ */
+function releaseDate(dir: string, sha: string): string | undefined {
+	const tag = git(['tag', '--points-at', sha, '--sort=-v:refname'], dir)
+		.split('\n')
+		.map((value) => value.trim())
+		.find(Boolean);
+	if (!tag) return undefined;
+
+	const date = git(
+		['for-each-ref', '--format=%(creatordate:short)', `refs/tags/${tag}`],
+		dir
+	).trim();
+	return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined;
 }
 
 function fetchPack(
@@ -355,10 +376,13 @@ function commandAdd(parsed: ParsedArguments): void {
 		}
 
 		copyPack(fetched.dir, destination);
-		manifest[pack.name] = {
+		const entry: PackEntry = {
 			source: parsed.source?.trim() || source.display,
 			ref: fetched.sha
 		};
+		const releasedAt = releaseDate(fetched.dir, fetched.sha);
+		if (releasedAt) entry.releasedAt = releasedAt;
+		manifest[pack.name] = entry;
 		writeManifest(manifest);
 		console.log(`Added ${pack.name} at ${fetched.sha}.`);
 	});
@@ -398,10 +422,13 @@ function commandUpdate(parsed: ParsedArguments): void {
 			}
 
 			copyPack(fetched.dir, join(contentRoot, name));
-			manifest[name] = {
+			const updated: PackEntry = {
 				source: parsed.source?.trim() || entry.source,
 				ref: fetched.sha
 			};
+			const releasedAt = releaseDate(fetched.dir, fetched.sha);
+			if (releasedAt) updated.releasedAt = releasedAt;
+			manifest[name] = updated;
 		});
 	}
 
