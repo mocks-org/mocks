@@ -70,6 +70,12 @@ export const exams = sqliteTable(
 		optionLabelStyle: text('option_label_style').notNull().default('numeric'),
 		disclaimer: text('disclaimer').notNull(),
 		status: text('status').notNull().default('draft'),
+		/**
+		 * Release date (`YYYY-MM-DD`) of the content pack this row was seeded
+		 * from, captured by `content:add/update` from the pinned tag. Null for
+		 * the bundled demo and for refs that are not a tagged release.
+		 */
+		releasedAt: text('released_at'),
 		...timestamps()
 	},
 	(table) => [
