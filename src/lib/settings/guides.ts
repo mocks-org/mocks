@@ -4,10 +4,11 @@ import type { RouteId } from '$app/types';
  * Study guides, one entry per article. A guide page lives under an exam.
  * For example `/cpacc/guides/how-to-prepare`.
  *
- * The header menu, the sitemap and the site map read this array, so a new
- * article is added in one place.
+ * The header menu and the site map read this array, so a new article is added
+ * in one place.
  * The page frontmatter stays the source of truth for the article's own title,
- * description and schema. Keep the two in step.
+ * description, date and schema. The sitemap reads `date` from the `.svx` file,
+ * not from here. Keep the two in step.
  */
 export type Guide = {
 	/** Last path segment. The page lives at `<exam>/guides/<slug>`. */
@@ -20,8 +21,6 @@ export type Guide = {
 	title: string;
 	/** One sentence, used in link lists. */
 	description: string;
-	/** ISO date of the last content change (`YYYY-MM-DD`). */
-	date: string;
 };
 
 /**
