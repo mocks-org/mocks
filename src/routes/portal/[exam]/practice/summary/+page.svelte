@@ -123,8 +123,9 @@
 	 * `<summary>` is exposed as a button, so NVDA is in focus mode after the
 	 * question is expanded. The arrow keys no longer read, and Tab jumps
 	 * straight to the first source link. Moving focus to the panel heading
-	 * hands the reading cursor back to the contnt that just appeared, and the
-	 * panel carries the focus ring through `oxy-focus-container`.
+	 * hands the reading cursor back to the content that just appeared, and the
+	 * panel carries the focus ring through `oxy-focus-panel` while the heading
+	 * is focused. Links inside keep their own ring.
 	 */
 	function focusPanelHeading(event: Event, questionId: string) {
 		const details = event.currentTarget as HTMLDetailsElement;
@@ -337,7 +338,7 @@
 										/>
 									</summary>
 
-									<div class="oxy-focus-container border-t border-surface-muted px-3 py-3 sm:px-4">
+									<div class="oxy-focus-panel border-t border-surface-muted px-3 py-3 sm:px-4">
 										<!--
 											Focus target for the disclosure. 
 											It names the question that just opened, and it gives 
@@ -347,7 +348,7 @@
 										<h3
 											id={panelHeadingId(item.question.id)}
 											tabindex="-1"
-											class="sr-only scroll-mt-24"
+											class="oxy-focus-panel-heading sr-only scroll-mt-24"
 										>
 											Question {item.number}, {item.isCorrect ? 'correct' : 'incorrect'}
 										</h3>
