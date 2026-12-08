@@ -5,8 +5,9 @@
 	import { onMount } from 'svelte';
 	import type { Exam } from '#lib/domain/types';
 	import ExamExitDialog from '#lib/components/layout/portal/ExamExitDialog.svelte';
+	import SessionFooter from '#lib/components/layout/portal/SessionFooter.svelte';
 	import Button from '#lib/components/ui/Buttons.svelte';
-	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
+	import type { AttemptNav } from '#lib/utils/attempt-nav.svelte';
 	import {
 		clearPracticeSession,
 		practiceCounts,
@@ -14,19 +15,14 @@
 	} from '#lib/utils/practice-storage';
 
 	// Icons
-	import IconExit from '~icons/oxy/square-arrow-right-exit';
-	import IconArrowUp from '~icons/oxy/arrow-up';
+	import IconArrowRight from '~icons/oxy/arrow-right';
 
 	interface Props {
 		exam: Exam;
-		/**
-		 * `session` ends the session and opens the summary. `summary` restarts
-		 * practice instead, because ending a finished session is moo.
-		 */
-		mode?: 'session' | 'summary';
+		nav: AttemptNav;
 	}
 
-	let { exam, mode = 'session' }: Props = $props();
+	let { exam, nav }: Props = $props();
 
 	let exitDialogOpen = $state(false);
 	let endDialogOpen = $state(false);
@@ -36,11 +32,22 @@
 
 	const examHref = $derived(resolve('/portal/[exam]', { exam: exam.slug }));
 	const summaryHref = $derived(resolve('/portal/[exam]/practice/summary', { exam: exam.slug }));
-	const practiceHref = $derived(resolve('/portal/[exam]/practice', { exam: exam.slug }));
+	const isLast = $derived(nav.total > 0 && nav.currentIndex === nav.total - 1);
 
 	// Leaving the session should not leave the browser stuck in fullscreen
 	onMount(() => {
+		// The menu closes before the dialog opens, so the dialog captures the
+		// trigger as the element to restore focus to.
+		const openExit = () => requestAnimationFrame(() => (exitDialogOpen = true));
+		const openEnd = () => requestAnimationFrame(() => openEndDialog());
+
+		window.addEventListener('mocks:practice-open-exit', openExit);
+		window.addEventListener('mocks:practice-open-end', openEnd);
+
 		return () => {
+			window.removeEventListener('mocks:practice-open-exit', openExit);
+			window.removeEventListener('mocks:practice-open-end', openEnd);
+
 			if (browser && document.fullscreenElement) {
 				void document.exitFullscreen().catch(() => {
 					// Ignore if the browser has already left fullscreen
@@ -50,10 +57,9 @@
 	});
 
 	// Browser Back is Leave practice, not a silent return to the exam page. A
-	// confirmed Exit or End session is allowed through. The summary is the end
-	// of the flow, so there is nothing left to guard.
+	// confirmed Exit or the summary is allowed through.
 	beforeNavigate(({ to, cancel, willUnload }) => {
-		if (mode === 'summary' || !browser || willUnload || !to || allowNavigation) return;
+		if (!browser || willUnload || !to || allowNavigation) return;
 
 		const target = to.route.id ?? '';
 		if (target === '/portal/[exam]/practice' || target === '/portal/[exam]/practice/summary') {
@@ -96,82 +102,35 @@
 	function confirmEnd() {
 		void navigateAway(summaryHref);
 	}
-
-	function practiceAgain() {
-		clearPracticeSession(exam.slug);
-		void navigateAway(practiceHref);
-	}
-
-	/**
-	 * Escape targets this control, so it must come before Leave practice. Tab
-	 * from here reaches the exit. Focus moves to the page heading rather than
-	 * staying on the button, so the reading cursor returns to the top.
-	 */
-	function backToTop() {
-		window.scrollTo(0, 0);
-		// preventScroll keeps the focus move from fighting the scroll above.
-		document.getElementById('summary-heading')?.focus({ preventScroll: true });
-	}
 </script>
 
-<footer
-	class="fixed inset-x-0 bottom-0 z-20 border-t border-on-surface-muted bg-surface-accent px-2 py-1 sm:px-4"
->
-	<div class="mx-auto flex w-full max-w-8xl items-center justify-between gap-4">
-		<div class="flex min-w-0 items-center gap-2 text-xs font-semibold">
-			<!--
-				Only the summary has a long review list to climb back up. The
-				practice session shows one question at a time, so the control would
-				have nothing to do there.
-			-->
-			{#if mode === 'summary'}
-				<Button
-					variant="ghost"
-					size="sm"
-					type="button"
-					id="practice-top"
-					class="min-w-11 px-2 sm:px-4"
-					aria-label="Back to top"
-					onclick={backToTop}
-				>
-					<IconArrowUp class="size-4" aria-hidden="true" />
-					<span class="hidden sm:inline">Back to top</span>
-				</Button>
-			{/if}
-
-			<Button
-				variant="ghost"
-				size="sm"
-				type="button"
-				aria-haspopup="dialog"
-				id="practice-exit"
-				aria-label="Leave practice"
-				onclick={() => (exitDialogOpen = true)}
-			>
-				<IconExit class="size-4" aria-hidden="true" />
-				<span>Leave<span class="hidden sm:inline">&nbsp;practice</span></span>
-			</Button>
-			<div class="hidden min-w-0 items-center gap-2 sm:flex">
-				<span class="h-3 w-0.5 bg-primary-accent"></span>
-				<span lang={exam.contentLocale} class="truncate"><ExamTitle title={exam.title} /></span>
-			</div>
-		</div>
-
-		{#if mode === 'summary'}
-			<Button size="sm" type="button" onclick={practiceAgain}>Practice again</Button>
-		{:else}
+<SessionFooter {nav}>
+	{#snippet action()}
+		{#if isLast}
 			<Button
 				variant="danger"
 				size="sm"
 				type="button"
+				class="px-2 sm:px-4"
 				aria-haspopup="dialog"
 				onclick={openEndDialog}
 			>
 				End session
 			</Button>
+		{:else}
+			<Button
+				variant="secondary"
+				size="sm"
+				type="button"
+				class="px-2 sm:px-4"
+				onclick={() => nav.goTo(nav.currentIndex + 1)}
+			>
+				Next
+				<IconArrowRight class="size-4" aria-hidden="true" />
+			</Button>
 		{/if}
-	</div>
-</footer>
+	{/snippet}
+</SessionFooter>
 
 {#snippet endSummary()}
 	<dl class="mt-4 grid min-w-0 grid-cols-2 gap-2">
@@ -209,15 +168,13 @@
 	cancelLabel="Stay in practice"
 />
 
-{#if mode === 'session'}
-	<ExamExitDialog
-		open={endDialogOpen}
-		onOpenChange={(open) => (endDialogOpen = open)}
-		onconfirm={confirmEnd}
-		title="End the practice session?"
-		description="Unchecked questions count as skipped, not incorrect. The summary keeps your session until you leave it."
-		content={endSummary}
-		confirmLabel="End session"
-		cancelLabel="Keep practicing"
-	/>
-{/if}
+<ExamExitDialog
+	open={endDialogOpen}
+	onOpenChange={(open) => (endDialogOpen = open)}
+	onconfirm={confirmEnd}
+	title="End the practice session?"
+	description="Unchecked questions count as skipped, not incorrect. The summary keeps your session until you leave it."
+	content={endSummary}
+	confirmLabel="End session"
+	cancelLabel="Keep practicing"
+/>
