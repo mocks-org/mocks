@@ -8,8 +8,8 @@
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import ModuleScoreBars from '#lib/components/layout/portal/ModuleScoreBars.svelte';
 	import ResultQuestionList from '#lib/components/layout/portal/ResultQuestionList.svelte';
-	import ResultFooter from '#lib/components/layout/portal/ResultFooter.svelte';
-	import ResultExitButton from '#lib/components/layout/portal/ResultExitButton.svelte';
+	import SummaryFooter from '#lib/components/layout/portal/SummaryFooter.svelte';
+	import SummaryExitButton from '#lib/components/layout/portal/SummaryExitButton.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import { readAttempt } from '#lib/utils/attempt-storage';
 	import { clearAttemptSession } from '#lib/utils/attempt-session';
@@ -137,7 +137,7 @@
 		{/snippet}
 
 		{#snippet actions()}
-			<ResultExitButton exam={data.exam} />
+			<SummaryExitButton exam={data.exam} />
 		{/snippet}
 	</SessionHeader>
 
@@ -241,7 +241,7 @@
 		{/if}
 	</main>
 
-	<ResultFooter exam={data.exam} />
+	<SummaryFooter exam={data.exam} />
 </div>
 
 <style>

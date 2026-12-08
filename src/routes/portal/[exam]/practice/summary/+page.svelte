@@ -5,12 +5,11 @@
 
 	import type { PracticeOption, PracticeQuestion } from '#lib/domain/types';
 	import Button from '#lib/components/ui/Buttons.svelte';
+	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import { cn } from '#lib/utils/cn';
-	import FullscreenButton from '#lib/components/layout/portal/FullscreenButton.svelte';
-	import PracticeFooter from '#lib/components/layout/portal/PracticeFooter.svelte';
-	import Header from '#theme/Header.svelte';
-	import Footer from '#theme/Footer.svelte';
+	import SummaryFooter from '#lib/components/layout/portal/SummaryFooter.svelte';
+	import SummaryExitButton from '#lib/components/layout/portal/SummaryExitButton.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
 	import ExternalLink from '#lib/components/ui/ExternalLink.svelte';
 	import MarkdownText from '#lib/components/ui/MarkdownText.svelte';
@@ -144,7 +143,7 @@
 
 	function optionClasses(option: PracticeOption, selectedId: string) {
 		return cn(
-			'rounded-r-sm border-l-4 py-2 pr-3 pl-3',
+			'rounded-sm border-l-4 py-2 pr-3 pl-3',
 			option.isCorrect
 				? 'border-on-correct-surface bg-correct-surface'
 				: option.id === selectedId
@@ -179,28 +178,31 @@
 <Seo title="Practice summary — {data.exam.title}" index={false} />
 
 <div class="flex min-h-dvh flex-col">
-	{#if session}
-		<SessionHeader brand title="Practice summary">
-			{#snippet actions()}
-				<FullscreenButton />
-			{/snippet}
-		</SessionHeader>
-	{:else}
-		<header>
-			<Header />
-		</header>
-	{/if}
+	<SessionHeader brand={true}>
+		{#snippet leading()}
+			<p class="min-w-0 truncate text-sm font-semibold text-on-surface">
+				Practice summary:
+				<span class="font-normal text-on-surface-muted">
+					Mock <ExamTitle title={data.exam.title} />
+				</span>
+			</p>
+		{/snippet}
+
+		{#snippet actions()}
+			<SummaryExitButton exam={data.exam} mode="practice" />
+		{/snippet}
+	</SessionHeader>
 
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto mb-20 w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12"
+		class="oxy-focus mx-auto mt-2 mb-18 w-full max-w-4xl flex-1 scroll-m-18 rounded px-3 pt-8 pb-24 sm:px-6 sm:pt-12 sm:pb-28"
 	>
 		{#if session}
 			<h1
 				id="summary-heading"
 				tabindex="-1"
-				class="oxy-focus text-3xl font-bold tracking-tight sm:text-4xl"
+				class="oxy-focus rounded text-3xl font-bold tracking-tight sm:text-4xl"
 			>
 				Practice summary
 			</h1>
@@ -288,8 +290,9 @@
 			<section aria-labelledby="review-heading" class="mt-12">
 				<h2 id="review-heading" class="text-lg font-bold">Question review</h2>
 				<p class="mt-1 max-w-prose text-sm text-on-surface-muted">
-					Press Enter on a question to open the explanation, every rationale and the sources. Escape
-					closes an open question; when nothing is open it moves to Back to top.
+					Press <kbd>Enter</kbd> on a question to open the explanation, every rationale and the
+					sources. Escape (<kbd>Esc</kbd>) closes an open question. When nothing is open
+					<kbd>Esc</kbd> it moves to Back to top.
 				</p>
 
 				{#if review.length === 0}
@@ -303,7 +306,7 @@
 						{#each review as item (item.question.id)}
 							<li>
 								<details
-									class="group rounded border border-on-surface-muted bg-surface-accent open:border-on-surface-muted"
+									class="group rounded border border-on-surface-muted bg-surface-accent open:border-2 open:border-dark"
 									ontoggle={(event) => focusPanelHeading(event, item.question.id)}
 								>
 									<summary
@@ -448,11 +451,10 @@
 		{/if}
 	</main>
 
-	{#if ready && session}
-		<PracticeFooter exam={data.exam} mode="summary" />
-	{:else if !session || !counts}
-		<footer class="w-full">
-			<Footer />
-		</footer>
-	{/if}
+	<SummaryFooter
+		exam={data.exam}
+		mode="practice"
+		headingId="summary-heading"
+		topId="practice-top"
+	/>
 </div>
