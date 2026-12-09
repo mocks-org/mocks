@@ -38,14 +38,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # `wrangler.jsonc` carries a D1 database id and is not committed.
-      # Materialize it from the committed template so `wrangler types` sees the
-      # expected bindings.
+      # `wrangler.jsonc` carries the D1 database id and is not committed.
+      # Materialize it from the committed template so `cloudflare.config.ts`
+      # reads the database name and id from it, and `cf workers types` loads
+      # that config before svelte-check runs.
       - name: Create local Wrangler config
         run: pnpm wrangler:init
 
-      # `check` keeps the required `wrangler types` --> strip-global-props order
-      # and runs svelte-check with --fail-on-warnings.
+      # `check` generates the Cloudflare binding types with `cf workers types`,
+      # then runs svelte-check with --fail-on-warnings.
       - name: Svelte check (warnings are errors)
         run: pnpm check
 
@@ -107,12 +108,13 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # The committed template has a placeholder D1 id, which is all local
-      # migrations and `wrangler dev` need. The real config stays uncommitted.
+      # migrations and `vite preview` need. The real config stays uncommitted.
       - name: Create local Wrangler config
         run: pnpm wrangler:init
 
-      # The portal reads from D1. The Playwright web server runs the built worker
-      # with local bindings, so the local D1 database must be migrated and seeded.
+      # The portal reads from D1. The Playwright web server runs the built
+      # worker with local bindings, so the local D1 database must be migrated
+      # and seeded.
       - name: Apply local D1 migrations
         run: pnpm db:migrate:local
 
@@ -122,8 +124,9 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      # Builds the Cloudflare worker, starts `wrangler dev`, and scans every
-      # route at 320px and 1280px with axe's WCAG and best-practice tags.
+      # Builds the Cloudflare worker, starts `vite preview` (which runs the
+      # built worker in workerd), and scans every route at 320px and 1280px
+      # with axe's WCAG and best-practice tags.
       - name: Run axe accessibility scans
         run: pnpm test:a11y
 
