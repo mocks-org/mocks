@@ -1,33 +1,43 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import type { Exam } from '#lib/domain/types';
 	import Button from '#lib/components/ui/Buttons.svelte';
 	import ExamExitDialog from '#lib/components/layout/portal/ExamExitDialog.svelte';
-	import { clearAttemptSession } from '#lib/utils/attempt-session';
+	import { summaryMode, type SummaryKind } from '#lib/components/layout/portal/summary-mode';
 
 	// Icons
 	import IconArrowUp from '~icons/oxy/arrow-up';
 
 	interface Props {
 		exam: Exam;
+		/** 'exam' for results, 'practice' for the practice summary. */
+		mode?: SummaryKind;
+		/** Heading the Back to top button returns focus to. */
+		headingId?: string;
+		/** Back to top button id, targeted by the page's Escape handler. */
+		topId?: string;
 	}
 
-	let { exam }: Props = $props();
+	let {
+		exam,
+		mode = 'exam',
+		headingId = 'results-heading',
+		topId = 'results-top'
+	}: Props = $props();
 
 	let restartDialogOpen = $state(false);
 
-	const attemptHref = $derived(resolve('/portal/[exam]/attempt', { exam: exam.slug }));
+	const content = $derived(summaryMode(exam, mode));
 
 	/**
 	 * Escape targets this control. Focus moves to the page heading rather than
 	 * staying on the button, so the reading cursor returns to the top of the
-	 * results.
+	 * summary.
 	 */
 	function backToTop() {
 		window.scrollTo(0, 0);
 		// preventScroll keeps the focus move from fighting the scroll above.
-		document.getElementById('results-heading')?.focus({ preventScroll: true });
+		document.getElementById(headingId)?.focus({ preventScroll: true });
 	}
 
 	async function navigateAway(href: string) {
@@ -36,13 +46,13 @@
 	}
 
 	/**
-	 * Start clears the finished attempt before navigating, so the attempt page
-	 * begins a fresh session with its opening countdown. The dialog asks first,
-	 * because the score is gone once the attempt is cleared.
+	 * Start clears the finished session before navigating, so the next run
+	 * begins fresh. The dialog asks first, because the summary is gone once the
+	 * session is cleared.
 	 */
-	function examAgain() {
-		clearAttemptSession(exam.slug);
-		void navigateAway(attemptHref);
+	function restart() {
+		content.clear();
+		void navigateAway(content.againHref);
 	}
 </script>
 
@@ -55,7 +65,7 @@
 				variant="ghost"
 				size="sm"
 				type="button"
-				id="results-top"
+				id={topId}
 				class="min-w-11 px-2 sm:px-4"
 				aria-label="Back to top"
 				onclick={backToTop}
@@ -71,7 +81,7 @@
 			aria-haspopup="dialog"
 			onclick={() => (restartDialogOpen = true)}
 		>
-			Exam again
+			{content.againLabel}
 		</Button>
 	</div>
 </footer>
@@ -79,9 +89,9 @@
 <ExamExitDialog
 	open={restartDialogOpen}
 	onOpenChange={(open) => (restartDialogOpen = open)}
-	onconfirm={examAgain}
-	title="Start the exam again?"
-	description="Your score and answers for this attempt will be cleared, and a new attempt will begin with the opening countdown."
-	confirmLabel="Start again"
-	cancelLabel="Keep these results"
+	onconfirm={restart}
+	title={content.againDialog.title}
+	description={content.againDialog.description}
+	confirmLabel={content.againDialog.confirmLabel}
+	cancelLabel={content.againDialog.cancelLabel}
 />

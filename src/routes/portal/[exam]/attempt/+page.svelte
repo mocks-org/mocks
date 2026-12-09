@@ -8,7 +8,7 @@
 	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
 	import Seo from '#lib/components/seo/Seo.svelte';
 	import ExamTimer from '#lib/components/layout/portal/ExamTimer.svelte';
-	import ExamMenu from '#lib/components/layout/portal/ExamMenu.svelte';
+	import SessionMenu from '#lib/components/layout/portal/SessionMenu.svelte';
 	import QuestionPlayer from '#lib/components/layout/portal/QuestionPlayer.svelte';
 	import ExamReviewDialog from '#lib/components/layout/portal/ExamReviewDialog.svelte';
 	import StartCountdown from '#lib/components/layout/portal/StartCountdown.svelte';
@@ -264,7 +264,7 @@
 			{#snippet actions()}
 				{#if timer}
 					<ExamTimer session={timer} />
-					<ExamMenu session={timer} onSubmit={requestSubmit} onExit={requestExit} />
+					<SessionMenu session={timer} onSubmit={requestSubmit} onExit={requestExit} />
 				{/if}
 			{/snippet}
 		</SessionHeader>

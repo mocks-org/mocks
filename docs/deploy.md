@@ -11,14 +11,21 @@ pnpm install
 pnpm wrangler:init       # copies wrangler.example.jsonc to wrangler.jsonc
 ```
 
+Two files configure Cloudflare:
+
+- `cloudflare.config.ts` is committed and describes the Worker: name, compatibility date and flags, bindings, and observability. The adapter reads it for `vite dev`, `vite preview`, and `pnpm build`, and the `cf` CLI reads it to generate types and deploy.
+- `wrangler.jsonc` is not committed and only powers the `wrangler d1` scripts. It holds the D1 database name and id, and `cloudflare.config.ts` reads both from it, so the two never drift.
+
 Edit `wrangler.jsonc`:
 
-- `name` -- your worker name. Rename it so it does not collide with another deployment in your account.
 - `d1_databases[0].database_name` -- your database name. The scripts read it from here, so renaming it needs no code change.
 - `d1_databases[0].database_id` -- the id printed by `wrangler d1 create` below.
-- `compatibility_date` -- keep it at or after the committed value (the `nodejs_als` flag the app relies on is already set in `compatibility_flags`).
+
+Edit `cloudflare.config.ts` only if you want a worker name other than `mocks`, or a compatibility date later than the committed one.
 
 The committed placeholder id (`00000000-…`) is valid for local migrations and the PR gate, so you can develop before creating a database.
+
+If you upgraded from adapter 9, an existing `wrangler.jsonc` may still contain worker keys (`main`, `assets`, `compatibility_date`, `observability`). They are ignored now, only `d1_databases` is read. You can delete the rest.
 
 ## 2. Create the D1 database
 
@@ -27,7 +34,7 @@ pnpm exec wrangler login
 pnpm exec wrangler d1 create <database-name>
 ```
 
-Paste the printed `database_id` into `wrangler.jsonc`. The binding stays `DB`. The package scripts target the binding, not the database name.
+Paste the printed `database_id` into `wrangler.jsonc`. The binding stays `DB`. The package scripts target the binding, not the database name, and `cloudflare.config.ts` reads the name and id from the same file.
 
 ## 3. Check it locally
 
@@ -70,16 +77,17 @@ Content is **not** migrated by Drizzle. Migrations own the schema, the seed owns
 
 ```sh
 pnpm build
-pnpm exec wrangler deploy
+pnpm exec cf auth login   # once per machine
+pnpm deploy
 ```
 
-`pnpm build` runs `wrangler types`, strips generated globals, and builds the worker, the Cloudflare adapter writes the entry point and assets. Do not add `main` to `wrangler.jsonc`.
+`pnpm build` writes the Worker and assets to `.cloudflare/output/v1/workers/default/` and generates the binding types in `.cloudflare/types/`. `pnpm deploy` runs `cf deploy --prebuilt`, which uploads that build output. Adapter 10 output cannot be deployed with `wrangler deploy` (Wrangler is only used for the D1 scripts). `cf` keeps its own credentials, separate from Wrangler's. Select the account when `cf auth login` asks, or set `CLOUDFLARE_ACCOUNT_ID`.
 
 The first deploy prints a `workers.dev` URL. If you want a custom domain:
 
 1. Add the domain to Cloudflare and create a Worker route or custom domain in the Cloudflare dashboard.
 2. Set `site.url` in `src/lib/settings/site.ts` to that origin, with no trailing slash. It drives canonical, Open Graph, sitemap, and robots URLs. Also set `site.contentUpdatedAt` to the date of your last change to a page without frontmatter (homepage, site map); `.svx` pages emit their own `<lastmod>` from their `date`, and exam pages use the release date recorded when the pack was installed.
-3. Redeploy. If you only want the custom domain, you can disable `workers_dev` and `preview_urls` in `wrangler.jsonc` (both are enabled in the example config).
+3. Redeploy. If you only want the custom domain, you can disable `workersDev` and `previewUrls` in `cloudflare.config.ts` (both are enabled in the committed config).
 4. Replace the `/accessibility` placeholder with a statement for **your** deployment before you announce the site. The upstream page is deliberately empty, a statement inherited from the template would not describe your theme, content, or testing. See [Make it your own](./fork-your-own.md#publish-your-own-accessibility-statement).
 
 ## 6. Enable the repository workflows
@@ -105,16 +113,17 @@ The a11y job seeds the bundled demo pack, so it never fetches a pack over the ne
    git pull
    pnpm bank:seed:remote --exam <exam>
    pnpm build
-   pnpm exec wrangler deploy
+   pnpm deploy
    ```
 
-To roll back a content change, move the pin back with `pnpm content:update <exam> --ref <previous-sha>`, commit that, seed the remote database again, and redeploy. Wrangler's own rollback only restores worker code, D1 content is whatever you last seeded.
+To roll back a content change, move the pin back with `pnpm content:update <exam> --ref <previous-sha>`, commit that, seed the remote database again, and redeploy. A deployment rollback only restores worker code, D1 content is whatever you last seeded.
 
 ## Troubleshooting
 
 | Symptom                                                | Cause and fix                                                                                                                                                       |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wrangler types` fails on a missing binding            | `wrangler.jsonc` is absent. Run `pnpm wrangler:init`.                                                                                                               |
+| `cf workers types` fails on a missing binding          | `wrangler.jsonc` is absent. Run `pnpm wrangler:init`.                                                                                                               |
+| `wrangler deploy` fails or deploys a stale Worker      | Adapter 10 writes `.cloudflare/output`. Deploy with `pnpm deploy` (`cf deploy --prebuilt`) instead.                                                                 |
 | `/portal/<exam>` is a 404 or the exam page is empty    | The database was migrated but not seeded. Run `pnpm bank:seed:remote --exam`.                                                                                       |
 | Only the demo exam exists in production                | The remote seed ran without `--exam`, so it seeded the bundled demo. Re-run `pnpm bank:seed:remote --exam <slug>`.                                                  |
 | Homepage returns 503                                   | No published exam in D1, or the seeded exam has no published questions. Seed a pack with `pnpm bank:seed:remote --exam <exam>`. Locally, `pnpm db:seed:demo:local`. |
@@ -123,6 +132,6 @@ To roll back a content change, move the pin back with `pnpm content:update <exam
 | Sync action fails with "wrote outside `content/`"      | The sync is refusing an unsafe diff. Do not merge, investigate the pack.                                                                                            |
 | Remote migration succeeds but deploy uses old bindings | Seed and deploy from the same `wrangler.jsonc`, then redeploy.                                                                                                      |
 
-The app stores no attempt history, emits no analytics, and needs no secrets beyond what Wrangler handles.
+The app stores no attempt history, emits no analytics, and needs no secrets.
 
 > Review current Cloudflare Workers and D1 limits before importing a very large bank.

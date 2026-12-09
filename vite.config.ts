@@ -30,9 +30,9 @@ export default defineConfig({
 				}
 			},
 			adapter: adapter({
-				platformProxy: {
-					configPath: 'wrangler.jsonc'
-				}
+				// Share the local binding data with the `wrangler d1` scripts, which
+				// read `.wrangler/state/v3`. Adapter 10 defaults to `.cloudflare/state`
+				persistState: { path: '.wrangler/state' }
 			})
 		}),
 		Icons({

@@ -86,7 +86,8 @@
 	 * question is expanded. The arrow keys no longer read, and Tab jumps
 	 * straight to the first source link. Moving focus to the panel heading
 	 * hands the reading cursor back to the content that just appeared, and the
-	 * panel carries the focus ring through `oxy-focus-container`.
+	 * panel carries the focus ring through `oxy-focus-panel` while the heading
+	 * is focused. Links inside keep their own ring.
 	 */
 	function focusPanelHeading(event: Event, question: ResultsQuestionView) {
 		const details = event.currentTarget as HTMLDetailsElement;
@@ -182,13 +183,17 @@
 							/>
 						</summary>
 
-						<div class="oxy-focus-container border-t border-surface-muted px-3 py-3 sm:px-4">
+						<div class="oxy-focus-panel border-t border-surface-muted px-3 py-3 sm:px-4">
 							<!--
 								Focus target for the disclosure, it names the question that just 
 								opened, and it gives heading navigation a stop per question. 
 								scroll-mt clears the sticky session bar.
 							-->
-							<h3 id={panelHeadingId(question.id)} tabindex="-1" class="sr-only scroll-mt-24">
+							<h3
+								id={panelHeadingId(question.id)}
+								tabindex="-1"
+								class="oxy-focus-panel-heading sr-only scroll-mt-24"
+							>
 								Question {question.number}, {statusLabel(question.status).toLowerCase()}
 							</h3>
 

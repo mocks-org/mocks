@@ -4,14 +4,19 @@ allowBuilds:
 engineStrict: true
 minimumReleaseAgeExclude:
   - playwright-core@1.65.2
+  - '@sveltejs/adapter-cloudflare@10.0.0'
+  - cf@1.0.0
+  - '@cloudflare/build-output-utils@1.0.0'
+  - '@cloudflare/config@1.0.0'
+  - '@cloudflare/runtime-types@1.0.0'
+  - miniflare@5.20261207.0
+  - '@sveltejs/kit@3.5.2'
 overrides:
-  # @esbuild-kit/core-utils pins esbuild ~0.18.20; only its transform API is used.
+  # @esbuild-kit/core-utils pins esbuild ~0.18.20 (only its transform API is used).
   '@esbuild-kit/core-utils>esbuild': 0.28.2
   # miniflare and @cloudflare/vite-plugin pin vulnerable ws, typography pins postcss-selector-parser 6.0.10.
   'miniflare>ws': 8.23.1
   '@cloudflare/vite-plugin>ws': 8.23.1
   '@tailwindcss/typography>postcss-selector-parser': 6.1.6
-peerDependencyRules:
-  allowedVersions:
-    # Target only runed's peer dependency requirement for SvelteKit:
-    'runed>@sveltejs/kit': '3'
+  # Widen runed's peer dependency requirement to allow SvelteKit 3.
+  'runed>@sveltejs/kit:peer': '3'

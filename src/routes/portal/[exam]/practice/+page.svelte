@@ -6,12 +6,14 @@
 	import type { PracticeFeedback } from '#lib/domain/practice';
 	import type { PracticeQuestion } from '#lib/domain/types';
 	import Button from '#lib/components/ui/Buttons.svelte';
+	import ExamTitle from '#lib/components/ui/ExamTitle.svelte';
 	import Seo from '#lib/components/seo/Seo.svelte';
-	import FullscreenButton from '#lib/components/layout/portal/FullscreenButton.svelte';
+	import SessionMenu from '#lib/components/layout/portal/SessionMenu.svelte';
 	import QuestionPlayer from '#lib/components/layout/portal/QuestionPlayer.svelte';
 	import ExamReviewDialog from '#lib/components/layout/portal/ExamReviewDialog.svelte';
 	import PracticeFooter from '#lib/components/layout/portal/PracticeFooter.svelte';
 	import SessionHeader from '#theme/SessionHeader.svelte';
+	import { AttemptNav } from '#lib/utils/attempt-nav.svelte';
 	import {
 		createPracticeSession,
 		readPracticeSession,
@@ -23,6 +25,10 @@
 	import IconLoadQuestion from '~icons/oxy/database-search';
 
 	let { data }: PageProps = $props();
+
+	// The page owns the session and the footer only asks it to move, exactly
+	// like the timed attempt.
+	const nav = new AttemptNav();
 
 	const questionsEndpoint = $derived(
 		resolve('/portal/[exam]/practice/questions', { exam: data.exam.slug })
@@ -38,13 +44,21 @@
 	/** The current, not yet checked selection. Navigating away discards it  */
 	let pending = $state<string | null>(null);
 	let reviewOpen = $state(false);
-	let reviewButton = $state<HTMLElement | null>(null);
 
 	const total = $derived(session?.questions.length ?? 0);
 	const currentIndex = $derived(session?.currentIndex ?? 0);
 	const question = $derived(session ? (session.questions[currentIndex] ?? null) : null);
 	const committed = $derived(session && question ? (session.answers[question.id] ?? null) : null);
 	const selectedOptionId = $derived(pending ?? committed);
+
+	nav.goTo = goTo;
+	nav.onReview = () => (reviewOpen = true);
+
+	// The footer's Previous/Next and counter read these.
+	$effect(() => {
+		nav.currentIndex = currentIndex;
+		nav.total = session?.questions.length ?? 0;
+	});
 
 	const feedback = $derived.by((): PracticeFeedback | null => {
 		if (!question || !committed) return null;
@@ -174,11 +188,19 @@
 		goTo(session.currentIndex + 1);
 	}
 
+	function requestExit() {
+		window.dispatchEvent(new Event('mocks:practice-open-exit'));
+	}
+
+	function requestEnd() {
+		window.dispatchEvent(new Event('mocks:practice-open-end'));
+	}
+
 	function handleReviewOpenChange(open: boolean) {
 		reviewOpen = open;
 
 		if (!open) {
-			reviewButton?.focus();
+			nav.focusReview();
 		}
 	}
 
@@ -193,9 +215,23 @@
 
 <div class="flex min-h-dvh flex-col">
 	{#if session}
-		<SessionHeader brand title="Practice Session">
+		<SessionHeader brand>
+			{#snippet leading()}
+				<p class="min-w-0 flex-1 truncate text-sm font-semibold text-on-surface">
+					Practice:
+					<span lang={data.exam.contentLocale} class="font-normal text-on-surface-muted">
+						<ExamTitle title={data.exam.title} />
+					</span>
+				</p>
+			{/snippet}
+
 			{#snippet actions()}
-				<FullscreenButton />
+				<SessionMenu
+					onSubmit={requestEnd}
+					onExit={requestExit}
+					submitLabel="End session"
+					exitLabel="Leave practice"
+				/>
 			{/snippet}
 		</SessionHeader>
 	{:else}
@@ -205,7 +241,7 @@
 	<main
 		id="main-content"
 		tabindex="-1"
-		class="mx-auto flex w-full max-w-8xl flex-1 justify-center px-4 py-8 pb-28 sm:px-6 lg:pt-12"
+		class="oxy-focus mx-auto mt-2 mb-15.5 flex w-full max-w-8xl flex-1 items-center justify-center rounded px-4 py-8 pb-28 sm:px-6 lg:pt-12"
 	>
 		{#if loading}
 			<p role="status" class="text-medium self-center text-on-surface">
@@ -217,13 +253,13 @@
 		{:else if errorMessage}
 			<div
 				role="alert"
-				class="h-fit w-full max-w-xl rounded border-2 border-on-wrong-surface bg-wrong-surface p-5"
+				class="h-fit w-full max-w-xl rounded border-2 border-on-surface-muted bg-surface-accent p-5"
 			>
 				<h1 class="text-lg font-bold">Practice session could not start</h1>
-				<p class="mt-2 text-sm leading-relaxed text-on-wrong-surface">
+				<p class="mt-2 text-sm leading-relaxed text-on-surface-muted">
 					{errorMessage}
 				</p>
-				<div class="mt-6 flex flex-wrap justify-between gap-2">
+				<div class="mt-4 flex flex-wrap gap-2">
 					<Button type="button" onclick={loadQuestions}>Try again</Button>
 					<Button variant="secondary" href={examHref}>Back to the exam</Button>
 				</div>
@@ -248,7 +284,7 @@
 </div>
 
 {#if session}
-	<PracticeFooter exam={data.exam} />
+	<PracticeFooter exam={data.exam} {nav} />
 {/if}
 
 {#if session && question}

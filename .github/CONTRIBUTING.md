@@ -2,7 +2,7 @@
 
 ## Local setup
 
-`wrangler.jsonc` is not committed because it carries the D1 database id for your own Cloudflare account. Create it once from the committed template:
+`cloudflare.config.ts` is committed and describes the Worker (name, compatibility date and flags, bindings). `wrangler.jsonc` is not committed because it carries the D1 database id for your own Cloudflare account. Create it once from the committed template:
 
 ```sh
 pnpm wrangler:init

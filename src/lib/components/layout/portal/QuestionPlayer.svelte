@@ -286,23 +286,27 @@
 		<div class="mt-4 flex flex-col items-center gap-2 border-t-2 border-on-surface-muted pt-3">
 			{#if isPractice}
 				{#if checked}
-					<Button size="sm" class="min-w-20" type="button" onclick={isLast ? onfinish : onnext}>
+					<Button size="md" class="w-full" type="button" onclick={isLast ? onfinish : onnext}>
 						{isLast ? 'See summary' : 'Next'}
 						<IconNext aria-hidden="true" />
 					</Button>
 				{:else}
 					<Button
-						size="sm"
-						class="min-w-30"
+						size="md"
+						class="w-full"
 						type="button"
 						disabled={!selectedOptionId}
+						aria-describedby="question-help"
 						onclick={oncheck}
 					>
 						Check answer
 					</Button>
-					<Button variant="ghost" size="sm" type="button" onclick={onskip}>
-						<IconSkip aria-hidden="true" />Skip question
-					</Button>
+
+					<div class="flex w-full flex-wrap items-center justify-between gap-1">
+						<Button variant="ghost" size="sm" type="button" onclick={onskip}>
+							<IconSkip aria-hidden="true" />Skip question
+						</Button>
+					</div>
 				{/if}
 			{:else}
 				<Button

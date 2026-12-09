@@ -2,9 +2,10 @@
 	import { browser } from '$app/env';
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { onMount, untrack } from 'svelte';
+	import { onMount } from 'svelte';
 	import type { Exam } from '#lib/domain/types';
 	import ExamExitDialog from '#lib/components/layout/portal/ExamExitDialog.svelte';
+	import SessionFooter from '#lib/components/layout/portal/SessionFooter.svelte';
 	import Button from '#lib/components/ui/Buttons.svelte';
 	import type { AttemptNav } from '#lib/utils/attempt-nav.svelte';
 	import {
@@ -17,9 +18,7 @@
 	import { clearExamTimer, readExamTimer, secondsRemaining } from '#lib/utils/exam-timer-storage';
 	import { clearExamDuration } from '#lib/utils/exam-duration';
 	// Icons
-	import IconArrowLeft from '~icons/oxy/arrow-left';
 	import IconArrowRight from '~icons/oxy/arrow-right';
-	import IconReview from '~icons/oxy/list-todo';
 
 	interface Props {
 		exam: Exam;
@@ -34,17 +33,10 @@
 	let endUnanswered = $state(0);
 	let endFlagged = $state(0);
 	let allowNavigation = false;
-	let reviewButton = $state<HTMLElement | null>(null);
 
 	const examHref = $derived(resolve('/portal/[exam]', { exam: exam.slug }));
 	const resultsHref = $derived(resolve('/portal/[exam]/results', { exam: exam.slug }));
 	const isLast = $derived(nav.total > 0 && nav.currentIndex === nav.total - 1);
-
-	// The attempt page opens the Review dialog; returning focus to the counter
-	// keeps the keyboard where the user left it.
-	untrack(() => {
-		nav.focusReview = () => reviewButton?.focus();
-	});
 
 	// Leaving the start flow (Exit, End exam, or a direct navigation) should not
 	// leave the browser stuck in fullscreen on the next page.
@@ -128,66 +120,33 @@
 	}
 </script>
 
-<footer
-	class="fixed inset-x-0 bottom-0 z-20 border-t border-on-surface-muted bg-surface-accent px-2 py-1 sm:px-4"
->
-	<div class="mx-auto my-1 flex min-h-11 w-full max-w-8xl items-center justify-center gap-2">
-		<div class="flex w-full max-w-xl min-w-0 justify-between">
-			{#if nav.total > 0}
-				<Button
-					variant="ghost"
-					size="sm"
-					type="button"
-					class="px-2 sm:px-4"
-					disabled={nav.currentIndex === 0}
-					onclick={() => nav.goTo(nav.currentIndex - 1)}
-				>
-					<IconArrowLeft class="size-4" aria-hidden="true" />
-					Previous
-				</Button>
-
-				<Button
-					variant="ghost"
-					size="sm"
-					type="button"
-					class="gap-1 px-2 font-mono tabular-nums"
-					aria-haspopup="dialog"
-					bind:ref={reviewButton}
-					onclick={() => nav.onReview()}
-				>
-					{nav.currentIndex + 1} / {nav.total}<IconReview
-						class="size-4.5"
-						aria-hidden="true"
-					/><span class="sr-only">. Review questions</span>
-				</Button>
-
-				{#if isLast}
-					<Button
-						variant="danger"
-						size="sm"
-						type="button"
-						class="px-2 sm:px-4"
-						aria-haspopup="dialog"
-						onclick={openEndDialog}
-					>
-						Submit exam
-					</Button>
-				{:else}
-					<Button
-						variant="secondary"
-						size="sm"
-						type="button"
-						class="px-2 sm:px-4"
-						onclick={() => nav.goTo(nav.currentIndex + 1)}
-					>
-						Next
-						<IconArrowRight class="size-4" aria-hidden="true" />
-					</Button>
-				{/if}
-			{/if}
-		</div>
-	</div>
-</footer>
+<SessionFooter {nav}>
+	{#snippet action()}
+		{#if isLast}
+			<Button
+				variant="danger"
+				size="sm"
+				type="button"
+				class="px-2 sm:px-4"
+				aria-haspopup="dialog"
+				onclick={openEndDialog}
+			>
+				Submit exam
+			</Button>
+		{:else}
+			<Button
+				variant="secondary"
+				size="sm"
+				type="button"
+				class="px-2 sm:px-4"
+				onclick={() => nav.goTo(nav.currentIndex + 1)}
+			>
+				Next
+				<IconArrowRight class="size-4" aria-hidden="true" />
+			</Button>
+		{/if}
+	{/snippet}
+</SessionFooter>
 
 {#snippet endSummary()}
 	<dl class="mt-4 grid min-w-0 gap-2 sm:grid-cols-[1.3fr_1fr_1fr]">
