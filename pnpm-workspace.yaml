@@ -10,6 +10,7 @@ minimumReleaseAgeExclude:
   - '@cloudflare/config@1.0.0'
   - '@cloudflare/runtime-types@1.0.0'
   - miniflare@5.20261207.0
+  - '@sveltejs/kit@3.5.2'
 overrides:
   # @esbuild-kit/core-utils pins esbuild ~0.18.20 (only its transform API is used).
   '@esbuild-kit/core-utils>esbuild': 0.28.2
