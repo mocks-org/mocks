@@ -83,6 +83,20 @@ pnpm deploy
 
 `pnpm build` writes the Worker and assets to `.cloudflare/output/v1/workers/default/` and generates the binding types in `.cloudflare/types/`. `pnpm deploy` runs `cf deploy --prebuilt`, which uploads that build output. Adapter 10 output cannot be deployed with `wrangler deploy` (Wrangler is only used for the D1 scripts). `cf` keeps its own credentials, separate from Wrangler's. Select the account when `cf auth login` asks, or set `CLOUDFLARE_ACCOUNT_ID`.
 
+### Workers Builds
+
+If the repository is connected to Cloudflare Workers Builds, set the commands in **Settings → Build**:
+
+| Setting         | Command                    |
+| --------------- | -------------------------- |
+| Build command   | `npx cf build`             |
+| Deploy command  | `npx cf deploy --prebuilt` |
+| Preview command | `npx cf previews deploy`   |
+
+Cloudflare pre-fills these commands only for a repository with no Wrangler configuration file. A repository that commits `wrangler.jsonc` is treated as a Wrangler project and keeps `npx wrangler deploy`, which fails on adapter 10 output with `Cloudflare Build Output was found at .cloudflare/output`. Override the commands in the dashboard, or leave `wrangler.jsonc` uncommitted and let Cloudflare detect the `cf` project. Existing Workers Builds projects keep their saved commands when the repository changes, so check them after upgrading.
+
+The private deployment keeps `wrangler.jsonc` committed because Workers Builds needs the D1 id at build time; that is why its build settings must be set manually.
+
 The first deploy prints a `workers.dev` URL. If you want a custom domain:
 
 1. Add the domain to Cloudflare and create a Worker route or custom domain in the Cloudflare dashboard.
