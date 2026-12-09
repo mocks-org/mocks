@@ -4,10 +4,6 @@ An unofficial, non-commercial, free practice-exam app for multiple-choice exams 
 
 > Mocks is independent and non-commercial. All certification names and trademarks are property of their respective owners. Scores are practice feedback and do not constitute official results, certification, or a substitute for the official exam.
 
-<!--
-![A question during a mock exam session with demo question](docs/assets/demo-exam-question.png)
--->
-
 ---
 
 Mocks is built with SvelteKit and Svelte 5, and deploys to Cloudflare Workers with a D1 database. The app and the questions are separate.
@@ -79,15 +75,17 @@ In short:
 
 ```sh
 pnpm wrangler:init      # if you have not already
-# set the worker name in wrangler.jsonc
+# set the worker name in cloudflare.config.ts
 pnpm exec wrangler d1 create <database-name>
 # paste the printed id into wrangler.jsonc
 pnpm db:migrate:remote
 pnpm bank:seed:remote --exam cpacc # the pack you want live, not the demo
 pnpm build
-pnpm exec wrangler deploy
+pnpm exec cf auth login             # once per machine
+pnpm deploy
 ```
 
+- `pnpm deploy` runs `cf deploy --prebuilt` on the build above, because adapter 10 writes a build output that `wrangler deploy` cannot upload. Wrangler is still used for the `d1` scripts.
 - Update the `url` in `src/lib/settings/site.ts` to your domain (it sets the canonical, sitemap, and robots URLs). Content pages take their sitemap `<lastmod>` from frontmatter `date`, and exam pages from the pack release recorded at install. Set `contentUpdatedAt` to the last change of the pages that have neither (homepage, site map).
 - Enable Actions in the repository settings if you want the content-sync pull requests, and redeploy whenever the site or content changes.
 
@@ -103,7 +101,8 @@ A fork owner only needs these files:
 | `src/lib/settings/site.ts` | name, logo, metadata, nav, footer, homepage copy, licences, featured exam |
 | `src/routes/(site)/*.svx`  | about and accessibility prose                                             |
 | `content/packs.json`       | which packs are installed, pinned by SHA                                  |
-| `wrangler.jsonc`           | worker name and D1 database name/id                                       |
+| `cloudflare.config.ts`     | worker name, compatibility date and flags, bindings                       |
+| `wrangler.jsonc`           | D1 database name/id for the local scripts (not committed)                 |
 
 Rebranding is mostly one file. Edit `name`, `tagline`, `description`, `url`, `locale`, `featuredExam`, the link lists, and `social` in `site.ts`. The header, footer, document head, homepage, and authoring defaults all read from it.
 

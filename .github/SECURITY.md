@@ -73,6 +73,7 @@ These are deliberate, so a report that only restates them is not a vulnerability
 - Attempts are scored by a stateless endpoint, nothing about an attempt is stored on the server.
 - The PR gate runs with `contents: read` and receives no secrets.
 - `wrangler.jsonc` is not committed, the repository ships `wrangler.example.jsonc` with a placeholder D1 id.
+- `cloudflare.config.ts` is committed and holds no account id or secret. It reads the D1 database name and id from the uncommitted `wrangler.jsonc`.
 - CI installs with `pnpm install --frozen-lockfile`.
 
 ## Known gaps
