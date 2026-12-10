@@ -5,6 +5,10 @@ yarn.lock
 bun.lock
 bun.lockb
 
+# Synced packs are vendored byte-for-byte by `pnpm content:add/update`.
+# Reformatting them creates diffs against the pinned release.
+/content/
+
 # Miscellaneous
 /static/
 /drizzle/
