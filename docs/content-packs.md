@@ -207,6 +207,8 @@ The same boundary is enforced in CI.
 
 Upstream content therefore arrives as a reviewed PR, never as a direct push, so a bad sync can be closed without data loss.
 
+`content/` is vendored byte-for-byte, so it is listed in `.prettierignore`: `pnpm format` formats the app, never a synced pack. Reformatting a pack makes every file differ from the pinned release, and the next `content:update` turns that noise into a diff against the pack for no content reason.
+
 ## The schema-version contract
 
 `schemaVersion` appears in every `bank.json` and versions the authoring contract, not the question set. The app supports **version N and N-1**, with the current app that is `3` and `2` (`SUPPORTED_SCHEMA_VERSIONS` in `src/lib/authoring/schema.ts`).
