@@ -1,3 +1,4 @@
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import { mdsvex } from 'mdsvex';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import tailwindcss from '@tailwindcss/vite';
@@ -14,10 +15,8 @@ const contentLayout = new URL('./src/lib/components/content/ContentLayout.svelte
 
 export default defineConfig({
 	plugins: [
-		mdsvex({
-			extensions: ['.svx'],
-			templates: { default: contentLayout }
-		}),
+		svelteDevtools(),
+		mdsvex({ extensions: ['.svx'], templates: { default: contentLayout } }),
 		enhancedImages(),
 		tailwindcss(),
 		sveltekit({
@@ -70,5 +69,6 @@ export default defineConfig({
 				}
 			}
 		]
-	}
+	},
+	devtools: { apply: 'serve', clientAuth: true }
 });

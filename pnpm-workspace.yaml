@@ -11,6 +11,12 @@ minimumReleaseAgeExclude:
   - '@cloudflare/runtime-types@1.0.0'
   - miniflare@5.20261207.0
   - '@sveltejs/kit@3.5.2'
+  - '@vitejs/devtools-kit@0.9.2'
+  - '@vitejs/devtools-rolldown@0.9.2'
+  - '@vitejs/devtools-vite@0.9.2'
+  - '@vitejs/devtools-vitest@0.9.2'
+  - '@vitejs/devtools@0.9.2'
+  - h3@2.1.0
 overrides:
   # @esbuild-kit/core-utils pins esbuild ~0.18.20 (only its transform API is used).
   '@esbuild-kit/core-utils>esbuild': 0.28.2
@@ -20,3 +26,9 @@ overrides:
   '@tailwindcss/typography>postcss-selector-parser': 6.1.6
   # Widen runed's peer dependency requirement to allow SvelteKit 3.
   'runed>@sveltejs/kit:peer': '3'
+permissions:
+  '@sveltejs/vite-devtools-svelte':
+    skills: [vite-devtools-svelte-perf-audit, vite-devtools-svelte-perf-fix]
+skills:
+  dirs:
+    - .agents/skills
